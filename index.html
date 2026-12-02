@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zinsdorf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="img/artikel/zelt.png">
+</head>
+<body>
+<div class="band">
+  <div class="top">
+    <div class="brand"><img src="img/artikel/steinhaus.png" alt=""><div><p class="sub">Zinsrechnung · Jahrgang 8</p><h1>Zinsdorf</h1></div></div>
+    <div class="wallet" id="walletBox" hidden aria-live="polite">
+      <svg class="coin" id="coinIco" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="28" r="22" fill="#c98a0f"/><circle cx="26" cy="25" r="22" fill="#f2b632"/><circle cx="26" cy="25" r="16" fill="none" stroke="#c98a0f" stroke-width="2.5"/><text x="26" y="32" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="19" fill="#8a5a00">Z</text></svg>
+      <div><b id="wal">0</b><small>Münzen</small></div>
+    </div>
+  </div>
+  <nav id="nav" hidden>
+    <a href="#mein" data-v="mein">Mein Grundstück</a>
+    <a href="#tests" data-v="tests">Kurztests</a>
+    <a href="#shop" data-v="shop">Shop</a>
+    <a href="#dorf" data-v="dorf">Klassendorf</a>
+    <a href="#" class="out" id="logout">Abmelden</a>
+  </nav>
+</div>
+<main>
+  <div class="demo" id="demoNote" hidden>Demo-Modus: Alles wird nur in diesem Browser gespeichert. Zum Ausprobieren: Nickname z. B. <b>SparFuchs</b>, Code <b>DEMO</b>.</div>
+  <div class="card" id="app"><p>Das Zinsdorf wird geladen …</p></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/gen.js"></script>
+<script src="js/village.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
