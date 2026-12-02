@@ -42,13 +42,15 @@ button:disabled{opacity:.45;cursor:default}
 .progress{height:18px;border-radius:99px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
 .progress span{display:block;height:100%;background:linear-gradient(90deg,#f2b632,#e8952b)}
 /* Grundstück */
-.plot{position:relative;aspect-ratio:1/0.9;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#bfe6f7 0 34%,var(--grass) 34% 100%);border:2px solid #6aa851}
+.plot{container-type:inline-size;position:relative;aspect-ratio:1/0.9;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#bfe6f7 0 34%,var(--grass) 34% 100%);border:2px solid #6aa851}
 .plot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;background:var(--grass2);opacity:.45}
 .plot img{position:absolute;height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
-.plot .empty{position:absolute;left:24%;right:24%;bottom:28%;height:30%;border:3px dashed rgba(255,255,255,.85);border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:clamp(11px,1.4vw,15px);text-shadow:0 1px 2px rgba(0,0,0,.3);z-index:1}
-.plot .sign{position:absolute;left:50%;bottom:5%;transform:translateX(-30%);background:var(--wood);color:#fff;border:2px solid #7a4a1e;border-radius:8px;padding:2px 10px;font-weight:700;font-size:clamp(11px,1.3vw,15px);white-space:nowrap;z-index:9;max-width:70%;overflow:hidden;text-overflow:ellipsis}
+.plot .empty{position:absolute;left:50%;right:5%;bottom:32%;height:30%;border:3px dashed rgba(255,255,255,.85);border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:clamp(11px,1.4vw,15px);text-shadow:0 1px 2px rgba(0,0,0,.3);z-index:1}
+.plot .sign{position:absolute;left:1%;bottom:2.5%;width:46%;background:linear-gradient(180deg,#e2ab6b,#c98a4b);color:#3b2410;border:2px solid #7a4a1e;border-radius:8px;padding:1px 4px 2px;text-align:center;font-weight:800;font-size:clamp(10px,5.6cqw,24px);line-height:1.15;white-space:nowrap;z-index:9;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 3px rgba(0,0,0,.2)}
+.plot .sign small{display:block;font-weight:500;font-size:.68em;opacity:.85}
+.plot .sign.gold{background:linear-gradient(180deg,#fff0a8,#f2b632 55%,#d99a1a);border-color:#9a6a00;color:#4a3000;box-shadow:0 0 0 2px #fff6cf,0 0 12px rgba(242,182,50,.9)}
 .plot.me{outline:4px solid var(--gold);outline-offset:2px}
-.plot.big .sign{font-size:20px}.plot.big .empty{font-size:22px}
+.plot.big .empty{font-size:22px}
 .village{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:16px}
 /* Shop */
 .item{border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px;background:#fbfdfc}

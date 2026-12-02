@@ -13,11 +13,17 @@
     { id: 'tierstall', name: 'Tierstall', price: 60, kind: 'deko', requires: null, sort: 6, hint: null },
     { id: 'zaun', name: 'Zaun', price: 25, kind: 'deko', requires: null, sort: 7, hint: null },
     { id: 'laterne', name: 'Laterne', price: 20, kind: 'deko', requires: null, sort: 8, hint: null },
-    { id: 'joker', name: 'Hausaufgaben-Joker', price: 60, kind: 'belohnung', requires: null, sort: 9, hint: 'Eine Hausaufgabe auslassen' },
-    { id: 'platzwahl', name: 'Freie Platzwahl (1 Woche)', price: 40, kind: 'belohnung', requires: null, sort: 10, hint: null },
-    { id: 'musik', name: 'Musik in der Arbeitsphase', price: 30, kind: 'belohnung', requires: null, sort: 11, hint: 'Mit Kopfhörern, eine Stunde lang' },
-    { id: 'tauschen', name: 'Aufgabe tauschen', price: 50, kind: 'belohnung', requires: null, sort: 12, hint: 'Eine Buchaufgabe gegen eine andere tauschen' },
-    { id: 'tipp', name: 'Tipp in der Klassenarbeit', price: 100, kind: 'belohnung', requires: null, sort: 13, hint: 'Ein Hinweis zu einer Aufgabe' }
+    { id: 'goldschild', name: 'Goldenes Namensschild', price: 60, kind: 'ausruestung', requires: null, sort: 20, hint: 'Dein Schild glänzt in Gold' },
+    { id: 'rucksack', name: 'Rucksack', price: 25, kind: 'ausruestung', requires: null, sort: 21, hint: 'Für unterwegs' },
+    { id: 'rechner', name: 'Taschenrechner', price: 30, kind: 'ausruestung', requires: null, sort: 22, hint: 'Das Werkzeug jedes Zinsprofis' },
+    { id: 'geldsack', name: 'Geldsack', price: 40, kind: 'ausruestung', requires: null, sort: 23, hint: null },
+    { id: 'pokal', name: 'Pokal', price: 90, kind: 'ausruestung', requires: null, sort: 24, hint: null },
+    { id: 'truhe', name: 'Schatztruhe', price: 120, kind: 'ausruestung', requires: null, sort: 25, hint: null },
+    { id: 'joker', name: 'Hausaufgaben-Joker', price: 60, kind: 'belohnung', requires: null, sort: 30, hint: 'Eine Hausaufgabe auslassen' },
+    { id: 'platzwahl', name: 'Freie Platzwahl (1 Woche)', price: 40, kind: 'belohnung', requires: null, sort: 31, hint: null },
+    { id: 'musik', name: 'Musik in der Arbeitsphase', price: 30, kind: 'belohnung', requires: null, sort: 32, hint: 'Mit Kopfhörern, eine Stunde lang' },
+    { id: 'tauschen', name: 'Aufgabe tauschen', price: 50, kind: 'belohnung', requires: null, sort: 33, hint: 'Eine Buchaufgabe gegen eine andere tauschen' },
+    { id: 'tipp', name: 'Tipp in der Klassenarbeit', price: 100, kind: 'belohnung', requires: null, sort: 34, hint: 'Ein Hinweis zu einer Aufgabe' }
   ];
   const NICKS = ['ZinsKoenig', 'SparFuchs', 'MuenzMaus', 'ProzentPirat', 'KapitalKaktus', 'ZinsesZebra', 'GoldHamster', 'TaschenGeldTiger', 'SparSchwein007', 'DispoDino', 'BankBiber', 'ZinsZauberer', 'CentCaptain', 'EuroEule', 'FaktorFalke', 'KreditKrokodil', 'RabattRakete', 'GuthabenGorilla', 'TresorTaube', 'ZinssatzZitrone', 'MillionenMoewe'];
 
@@ -25,7 +31,7 @@
   const KEY = 'zinsdorf_demo_v1';
   function demoSeed() {
     const s = { students: {}, settings: { klassenziel: '3000', ziel_name: 'Marktplatz' }, seq: 1 };
-    const sample = { SparFuchs: [['zelt'], [[1, 6, 80], [2, 5, 45]]], GoldHamster: [['zelt', 'holzhuette', 'garten'], [[1, 6, 80], [2, 6, 80], [3, 5, 50]]], EuroEule: [['zelt', 'laterne'], [[1, 5, 50], [2, 4, 30]]], DispoDino: [['zelt', 'holzhuette', 'steinhaus', 'zaun', 'brunnen'], [[1, 6, 80], [2, 6, 80], [3, 6, 80], [4, 6, 80], [5, 5, 45]]], BankBiber: [['zelt', 'zaun'], [[1, 6, 70]]] };
+    const sample = { SparFuchs: [['zelt'], [[1, 6, 80], [2, 5, 45]]], GoldHamster: [['zelt', 'holzhuette', 'garten', 'rucksack'], [[1, 6, 80], [2, 6, 80], [3, 5, 50]]], EuroEule: [['zelt', 'laterne'], [[1, 5, 50], [2, 4, 30]]], DispoDino: [['zelt', 'holzhuette', 'steinhaus', 'zaun', 'brunnen', 'goldschild', 'rechner', 'pokal'], [[1, 6, 80], [2, 6, 80], [3, 6, 80], [4, 6, 80], [5, 5, 45], [6, 6, 80], [7, 5, 50], [8, 6, 80]]], BankBiber: [['zelt', 'zaun'], [[1, 6, 70]]] };
     for (const n of NICKS) {
       const st = { nickname: n, code: 'DEMO', results: [], purchases: [] };
       const smp = sample[n];

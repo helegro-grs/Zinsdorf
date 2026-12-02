@@ -98,6 +98,7 @@
     app.innerHTML = `<h2>Shop</h2><p class="muted" style="margin:0">Du hast <b>${status.balance} Münzen</b>. Was möchtest du dir leisten?</p>
       ${group('gebaeude', 'Gebäude', 'Baue dein Zuhause Schritt für Schritt aus: Zelt → Holzhütte → Steinhaus.')}
       ${group('deko', 'Für dein Grundstück', 'Jedes Teil kannst du einmal kaufen.')}
+      ${group('ausruestung', 'Ausrüstung für deine Figur', 'Damit zeigt deine Figur im Klassendorf, was sie schon erreicht hat.')}
       ${group('belohnung', 'Belohnungen', 'Kannst du öfter kaufen. Einlösen bei deiner Lehrkraft.')}`;
     app.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => confirmBuy(itemById(b.dataset.buy)));
   }

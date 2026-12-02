@@ -27,7 +27,7 @@ create table if not exists public.items (
   id       text primary key,
   name     text not null,
   price    int  not null check (price >= 0),
-  kind     text not null check (kind in ('gebaeude','deko','belohnung')),
+  kind     text not null check (kind in ('gebaeude','deko','ausruestung','belohnung')),
   requires text references public.items(id),
   sort     int  not null default 0,
   hint     text
@@ -70,11 +70,17 @@ insert into public.items(id, name, price, kind, requires, sort, hint) values
   ('tierstall',  'Tierstall',                 60, 'deko',     null,         6, null),
   ('zaun',       'Zaun',                      25, 'deko',     null,         7, null),
   ('laterne',    'Laterne',                   20, 'deko',     null,         8, null),
-  ('joker',      'Hausaufgaben-Joker',        60, 'belohnung', null,        9, 'Eine Hausaufgabe auslassen'),
-  ('platzwahl',  'Freie Platzwahl (1 Woche)', 40, 'belohnung', null,       10, null),
-  ('musik',      'Musik in der Arbeitsphase', 30, 'belohnung', null,       11, 'Mit Kopfhörern, eine Stunde lang'),
-  ('tauschen',   'Aufgabe tauschen',          50, 'belohnung', null,       12, 'Eine Buchaufgabe gegen eine andere tauschen'),
-  ('tipp',       'Tipp in der Klassenarbeit',100, 'belohnung', null,       13, 'Ein Hinweis zu einer Aufgabe')
+  ('goldschild', 'Goldenes Namensschild',    60, 'ausruestung', null,     20, 'Dein Schild glänzt in Gold'),
+  ('rucksack',   'Rucksack',                  25, 'ausruestung', null,     21, 'Für unterwegs'),
+  ('rechner',    'Taschenrechner',            30, 'ausruestung', null,     22, 'Das Werkzeug jedes Zinsprofis'),
+  ('geldsack',   'Geldsack',                  40, 'ausruestung', null,     23, null),
+  ('pokal',      'Pokal',                     90, 'ausruestung', null,     24, null),
+  ('truhe',      'Schatztruhe',              120, 'ausruestung', null,     25, null),
+  ('joker',      'Hausaufgaben-Joker',        60, 'belohnung', null,       30, 'Eine Hausaufgabe auslassen'),
+  ('platzwahl',  'Freie Platzwahl (1 Woche)', 40, 'belohnung', null,       31, null),
+  ('musik',      'Musik in der Arbeitsphase', 30, 'belohnung', null,       32, 'Mit Kopfhörern, eine Stunde lang'),
+  ('tauschen',   'Aufgabe tauschen',          50, 'belohnung', null,       33, 'Eine Buchaufgabe gegen eine andere tauschen'),
+  ('tipp',       'Tipp in der Klassenarbeit',100, 'belohnung', null,       34, 'Ein Hinweis zu einer Aufgabe')
   on conflict (id) do nothing;
 
 -- ---------- Zugriffsschutz (Row Level Security) -----------------------
