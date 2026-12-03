@@ -70,7 +70,12 @@
     const X = x => x + M, Y = y => y + M;
     let flat = '';
     const up = [];
-    const stand = (x, y, w, html, cls = '') => up.push({ gx: X(x), gy: Y(y), w, html, cls });
+    const stand = (x, y, w, html, cls = '', depth) => up.push({ gx: X(x), gy: Y(y), w, html, cls, d: depth ?? (X(x) + Y(y)) });
+    // flaches Bild auf quadratischer Grundfläche (Mitte cx,cy, Kantenlänge d): unten an der vorderen Ecke verankert
+    const decal = (cx, cy, d, html) => stand(cx + d / 2, cy + d / 2, d * 1.414, html, 'decal', -1e6 + X(cx) + Y(cy));
+    // Baum mit Abstand zu Straßen
+    const TREES = ['baum_laub', 'baum_rund', 'baum_kirsche', 'baum_apfel', 'birke', 'tanne'];
+    const treeAt = (x, y, kind, s) => stand(x, y, s, IMG(kind), 'tree');
     const r = rng(11);
 
     // ---- Landschaft: Strand und Meer hinten rechts, Wiesen
@@ -103,7 +108,11 @@
     const pct = Math.min(100, Math.round(100 * v.class_earned / Math.max(1, v.goal))), done = pct >= 100;
     const plazaCell = P.cells.find(x => x.type === 'plaza');
     for (const cell of P.cells) {
-      if (cell.void) { const bx = colX[cell.c], by = rowY[cell.r], W = bw(cell.c), H = bh(cell.r); for (let k = 0; k < Math.round(W * H / 9000); k++) { const s2 = 80 + r() * 60; stand(bx + r() * W, by + r() * H, s2, tree(['pine', 'leaf', 'round'][Math.floor(r() * 3)], s2, 90 + Math.round(r() * 40))) } continue }
+      if (cell.void) {
+        const bx = colX[cell.c], by = rowY[cell.r], W = bw(cell.c), H = bh(cell.r), kind = TREES[(cell.r * 3 + cell.c) % TREES.length];
+        for (let gy = by + 80; gy <= by + H - 60; gy += 150) for (let gx = bx + 80; gx <= bx + W - 60; gx += 150) treeAt(gx + (r() - 0.5) * 20, gy + (r() - 0.5) * 20, kind, 92 + r() * 16);
+        continue;
+      }
       const bx = colX[cell.c], by = rowY[cell.r], W = bw(cell.c), H = bh(cell.r);
       const ix = bx + SW, iy = by + SW, iw = W - 2 * SW, ih = H - 2 * SW;
       flat += `<div class="blk" style="left:${X(bx)}px;top:${Y(by)}px;width:${W}px;height:${H}px"></div>`;
@@ -132,7 +141,12 @@
       if (ih > LOT + 1 || iw > nL * LOT + (nL - 1) * GAP + 1) {
         flat += `<div class="yard" style="left:${X(ix)}px;top:${Y(iy)}px;width:${iw}px;height:${ih}px"></div>`;
         const yh = ih - LOT - GAP;
-        if (yh > 40) { for (let k = 0; k < Math.max(2, Math.round(iw / 110)); k++) { const s2 = 60 + r() * 40; stand(ix + 30 + r() * (iw - 60), iy + 20 + r() * (yh - 30), s2, tree(['leaf', 'round', 'pine'][Math.floor(r() * 3)], s2, 95 + Math.round(r() * 35))) } const extra = ['hundehuette', 'hecke', 'blumenbeet', 'steinbeet'][Math.floor(r() * 4)]; stand(ix + iw * (0.25 + r() * 0.5), iy + yh * 0.75, extra === 'hundehuette' ? 90 : 120, IMG(extra)) }
+        if (yh > 40) {
+          for (let hx = ix + 70; hx <= ix + iw - 60; hx += 150) stand(hx, iy + 16, 120, IMG('hecke'));
+          treeAt(ix + iw - 60, iy + yh * 0.55, TREES[(cell.r + cell.c) % 5], 96);
+          const extra = ['hundehuette', 'blumenbeet', 'steinbeet'][(cell.r * 5 + cell.c) % 3];
+          if (extra === 'hundehuette') stand(ix + 90, iy + yh * 0.85, 90, IMG(extra)); else decal(ix + 110, iy + yh * 0.6, Math.min(130, yh * 0.8), IMG(extra));
+        }
       }
       for (let k = 0; k < nL; k++) {
         const lx = ix + off + k * (LOT + GAP), ly = rowTop;
@@ -145,42 +159,48 @@
     }
 
     function park(kind, x, y, w, h) {
-      const cx = x + w / 2, cy = y + h / 2, wide = w >= h;
-      let g = `<rect width="${w}" height="${h}" rx="16" fill="#86c868"/>`;
-      // Wege
-      g += wide ? `<path d="M0 ${h / 2} Q ${w / 2} ${h * 0.25} ${w} ${h / 2}" stroke="#e6d9b3" stroke-width="26" fill="none"/>` : `<path d="M${w / 2} 0 Q ${w * 0.25} ${h / 2} ${w / 2} ${h}" stroke="#e6d9b3" stroke-width="26" fill="none"/>`;
-      const objs = [];
+      const cx = x + w / 2, cy = y + h / 2, wide = w >= h, m = Math.min(w, h);
+      let g = `<rect width="${w}" height="${h}" rx="16" fill="#62bd44"/>`;
+      const path = wide ? `<path d="M0 ${h * 0.72} Q ${w / 2} ${h * 0.55} ${w} ${h * 0.72}" stroke="#e8dcb5" stroke-width="22" fill="none"/>` : `<path d="M${w * 0.72} 0 Q ${w * 0.55} ${h / 2} ${w * 0.72} ${h}" stroke="#e8dcb5" stroke-width="22" fill="none"/>`;
+      const P = (fx, fy) => [x + w * fx, y + h * fy];
       if (kind === 'spielplatz') {
-        g += `<rect x="${w * 0.12}" y="${h * 0.12}" width="${w * 0.4}" height="${h * 0.3}" rx="10" fill="#f0dc9a" stroke="#b5723a" stroke-width="6"/><rect x="${w * 0.56}" y="${h * 0.56}" width="${Math.min(110, w * 0.3)}" height="${Math.min(110, h * 0.3)}" rx="8" fill="#f3e2a8" stroke="#a0692f" stroke-width="5"/>`;
-        objs.push([0.3, 0.4, 170, ART.swing], [0.76, 0.36, 170, ART.slide], [0.3, 0.86, 100, ART.bench], [0.86, 0.86, 100, ART.bench], [0.06, 0.6, 28, IMG('muelleimer')]);
-      } else if (kind === 'teich') {
-        objs.push([0.5, 0.62, Math.min(w, h * 1.6) * 0.72, IMG('teich')], [0.72, 0.66, 80, IMG('enten')], [0.22, 0.5, 80, IMG('schilf')], [0.15, 0.92, 100, ART.bench], [0.88, 0.2, 100, ART.bench]);
+        g += path + `<rect x="${w * 0.1}" y="${h * 0.14}" width="${w * 0.8}" height="${h * 0.5}" rx="14" fill="#efd99a" stroke="#c99a5a" stroke-width="5"/>`;
+        stand(...P(0.3, 0.46), Math.min(170, w * 0.36), ART.swing); stand(...P(0.72, 0.5), Math.min(170, w * 0.36), ART.slide);
+        stand(...P(0.3, 0.9), 96, ART.bench); stand(...P(0.82, 0.9), 26, IMG('muelleimer'));
+      } else if (kind === 'teich' || kind === 'bach') {
+        const pw = w * 0.62, ph = h * 0.52, px = (w - pw) / 2, py = h * 0.16;
+        if (kind === 'teich') {
+          g += path + `<ellipse cx="${w / 2}" cy="${py + ph / 2}" rx="${pw / 2 + 10}" ry="${ph / 2 + 10}" fill="#b7a98a"/><ellipse cx="${w / 2}" cy="${py + ph / 2}" rx="${pw / 2}" ry="${ph / 2}" fill="#3d9ed6"/><ellipse cx="${w / 2 - pw * 0.12}" cy="${py + ph * 0.38}" rx="${pw * 0.22}" ry="${ph * 0.12}" fill="#7cc8ef" opacity=".7"/>` +
+            [[0.35, 0.6], [0.62, 0.42], [0.55, 0.7]].map(([a, b]) => `<ellipse cx="${px + pw * a}" cy="${py + ph * b}" rx="12" ry="8" fill="#4caf50"/><circle cx="${px + pw * a + 4}" cy="${py + ph * b - 2}" r="3" fill="#f7b6d2"/>`).join('');
+          stand(x + w / 2 + pw * 0.12, y + py + ph * 0.62, 70, IMG('enten'));
+          stand(x + px + 16, y + py + ph * 0.5, 60, IMG('schilf'));
+        } else {
+          const d = wide ? `M ${w * 0.08} 0 C ${w * 0.35} ${h * 0.5}, ${w * 0.25} ${h * 0.6}, ${w * 0.6} ${h * 0.62} S ${w * 0.9} ${h * 0.4}, ${w} ${h * 0.45}` : `M 0 ${h * 0.08} C ${w * 0.5} ${h * 0.35}, ${w * 0.6} ${h * 0.25}, ${w * 0.62} ${h * 0.6} S ${w * 0.4} ${h * 0.9}, ${w * 0.45} ${h}`;
+          g += `<path d="${d}" stroke="#b7a98a" stroke-width="58" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#3d9ed6" stroke-width="44" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#7cc8ef" stroke-width="6" stroke-dasharray="30 40" fill="none"/>` + path;
+          stand(...(wide ? P(0.6, 0.7) : P(0.7, 0.6)), Math.min(140, m * 0.55), IMG('bruecke'));
+          stand(...P(0.18, 0.36), 56, IMG('schilf'));
+        }
+        stand(...(wide ? P(0.16, 0.92) : P(0.92, 0.16)), 96, ART.bench);
       } else if (kind === 'sport') {
-        const fw = w * 0.82, fh = h * 0.7, fx = (w - fw) / 2, fy = (h - fh) / 2;
-        g = `<rect width="${w}" height="${h}" rx="16" fill="#86c868"/><rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="#5fae4e"/>${Array.from({ length: 6 }, (_, i) => `<rect x="${fx + i * fw / 6}" y="${fy}" width="${fw / 12}" height="${fh}" fill="rgba(255,255,255,.07)"/>`).join('')}<g stroke="#fff" stroke-width="4" fill="none"><rect x="${fx + 6}" y="${fy + 6}" width="${fw - 12}" height="${fh - 12}"/>${wide ? `<line x1="${w / 2}" y1="${fy + 6}" x2="${w / 2}" y2="${fy + fh - 6}"/>` : `<line x1="${fx + 6}" y1="${h / 2}" x2="${fx + fw - 6}" y2="${h / 2}"/>`}<circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(fw, fh) * 0.14}"/></g>`;
-        if (wide) objs.push([0.12, 0.5, 70, ART.goal], [0.9, 0.5, 70, ART.goal]); else objs.push([0.5, 0.17, 80, ART.goal], [0.5, 0.86, 80, ART.goal]);
-        objs.push([0.5, 0.97, 100, ART.bench], [0.06, 0.95, 28, IMG('muelleimer')]);
+        const fw = w * 0.84, fh = h * 0.66, fx = (w - fw) / 2, fy = (h - fh) / 2;
+        g += `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="#4fae36"/>${Array.from({ length: 8 }, (_, i) => `<rect x="${fx + i * fw / 8}" y="${fy}" width="${fw / 16}" height="${fh}" fill="rgba(255,255,255,.08)"/>`).join('')}<g stroke="#fff" stroke-width="4" fill="none"><rect x="${fx + 6}" y="${fy + 6}" width="${fw - 12}" height="${fh - 12}"/>${wide ? `<line x1="${w / 2}" y1="${fy + 6}" x2="${w / 2}" y2="${fy + fh - 6}"/>` : `<line x1="${fx + 6}" y1="${h / 2}" x2="${fx + fw - 6}" y2="${h / 2}"/>`}<circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(fw, fh) * 0.14}"/></g>`;
+        if (wide) { stand(...P(0.13, 0.5), 66, ART.goal); stand(...P(0.88, 0.5), 66, ART.goal) } else { stand(...P(0.5, 0.18), 76, ART.goal); stand(...P(0.5, 0.84), 76, ART.goal) }
+        stand(...P(0.5, 0.97), 96, ART.bench);
       } else if (kind === 'blumen') {
-        g += `<path d="M0 0 L${w} ${h} M${w} 0 L0 ${h}" stroke="#e6d9b3" stroke-width="18"/>`;
-        objs.push([0.5, 0.22, 120, IMG('blumenbeet')], [0.2, 0.52, 110, IMG('steinbeet')], [0.82, 0.52, 120, IMG('blumenbeet')], [0.5, 0.86, 110, IMG('steinbeet')], [0.5, 0.52, 130, ART.fountain], [0.22, 0.2, 90, ART.bench], [0.82, 0.86, 90, ART.bench]);
-      } else if (kind === 'bach') {
-        objs.push([0.5, 0.72, Math.min(w, h * 1.6) * 0.8, IMG('fluss')], [0.5, 0.62, Math.min(w, h * 1.6) * 0.5, IMG('bruecke')], [0.16, 0.4, 70, IMG('schilf')], [0.84, 0.92, 100, ART.bench], [0.86, 0.3, 90, IMG('busch_bluete')]);
+        g += `<path d="M${w / 2} 0 V${h} M0 ${h / 2} H${w}" stroke="#e8dcb5" stroke-width="18"/><circle cx="${w / 2}" cy="${h / 2}" r="${m * 0.2}" fill="#e8dcb5"/>`;
+        const q = m * 0.32;
+        decal(x + w * 0.25, y + h * 0.25, q, IMG('blumenbeet')); decal(x + w * 0.75, y + h * 0.25, q, IMG('steinbeet'));
+        decal(x + w * 0.25, y + h * 0.75, q, IMG('steinbeet')); decal(x + w * 0.75, y + h * 0.75, q, IMG('blumenbeet'));
+        stand(cx, cy + 10, Math.min(120, m * 0.36), ART.fountain); stand(...P(0.5, 0.97), 90, ART.bench);
       } else {
-        g += `<ellipse cx="${w * 0.3}" cy="${h * 0.6}" rx="${w * 0.12}" ry="${h * 0.08}" fill="#e05a4f" opacity=".85"/><ellipse cx="${w * 0.7}" cy="${h * 0.3}" rx="${w * 0.1}" ry="${h * 0.07}" fill="#4a8be8" opacity=".85"/>`;
-        objs.push([0.3, 0.62, 110, ART.picnic], [0.7, 0.3, 170, IMG('pavillon')], [0.84, 0.84, 120, ART.kiosk], [0.1, 0.9, 28, IMG('muelleimer')]);
+        g += path + `<ellipse cx="${w * 0.3}" cy="${h * 0.45}" rx="${w * 0.1}" ry="${h * 0.08}" fill="#e05a4f" opacity=".85"/>`;
+        stand(...P(0.3, 0.48), 110, ART.picnic); stand(...P(0.7, 0.4), Math.min(160, m * 0.55), IMG('pavillon')); stand(...P(0.86, 0.9), 110, ART.kiosk); stand(...P(0.08, 0.92), 26, IMG('muelleimer'));
       }
       flat += `<svg class="parkg" style="left:${X(x)}px;top:${Y(y)}px" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${g}</svg>`;
-      for (const [fx, fy, s, art] of objs) stand(x + w * fx, y + h * fy, s, art);
-      // Bäume am Rand
-      const nt = Math.round((w + h) / 90);
-      for (let k = 0; k < nt; k++) {
-        const t = r(), side = Math.floor(r() * 4);
-        const tx = side < 2 ? x + 18 + t * (w - 36) : (side === 2 ? x + 20 : x + w - 20);
-        const ty = side < 2 ? (side === 0 ? y + 20 : y + h - 20) : y + 18 + t * (h - 36);
-        if (kind === 'sport' && (side === 0 || side === 1) && t > 0.15 && t < 0.85) continue;
-        const s = 64 + r() * 40, kinds = ['leaf', 'round', 'pine'];
-        stand(tx, ty, s, tree(kinds[Math.floor(r() * 3)], s, 90 + Math.round(r() * 45)));
-      }
+      // ordentliche Baumreihe am hinteren Rand (oben und links), mit Abstand zu den Straßen
+      const kind2 = TREES[(Math.round(x + y) / 7 | 0) % TREES.length];
+      for (let tx = x + 60; tx <= x + w - 50; tx += 150) treeAt(tx, y + 34, kind2, 96);
+      for (let ty = y + 184; ty <= y + h - 70; ty += 150) treeAt(x + 34, ty, kind2, 96);
     }
 
     function lotStands(pl, x, y, mine) {
@@ -216,16 +236,13 @@
       stand(x, y + 14, kind === 'bus' ? 110 : 84, `<div class="${horiz ? 'flip' : ''}">${IMG(kind)}</div>`);
     }
 
-    // ---- Wald rund um die Stadt
-    for (let i = 0; i < 120; i++) {
-      const e = r(); let x, y;
-      if (e < 0.3) { x = -M + 30 + r() * (M - 70); y = -M + 30 + r() * (GH - 60) }
-      else if (e < 0.6) { x = -M + 30 + r() * (GW - M * 0.6 - 60); y = -M + 30 + r() * (M - 70) }
-      else if (e < 0.82) { x = -M + 30 + r() * (GW - M * 0.6 - 60); y = TH + 40 + r() * (M - 80) }
-      else { x = TW + 40 + r() * (M * 0.3); y = -M + 30 + r() * (GH - 60) }
-      const s = 70 + r() * 60; stand(x, y, s, tree(['pine', 'leaf', 'round'][Math.floor(r() * 3)], s, 92 + Math.round(r() * 40)));
-    }
-    up.sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
+    // ---- Waldgruppen außerhalb des Ortes, mit Abstand zum Ortsrand
+    const groves = [[-M * 0.55, TH * 0.2], [-M * 0.55, TH * 0.65], [TW * 0.3, -M * 0.55], [TW * 0.75, -M * 0.55], [TW * 0.2, TH + M * 0.5], [TW * 0.6, TH + M * 0.5], [-M * 0.5, -M * 0.5]];
+    groves.forEach(([gx0, gy0], gi) => {
+      const kind = TREES[gi % TREES.length];
+      for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2, rr = k ? 70 + r() * 40 : 0; treeAt(gx0 + Math.cos(a) * rr, gy0 + Math.sin(a) * rr, k % 3 === 2 ? 'tanne' : kind, 100 + r() * 20) }
+    });
+    up.sort((a, b) => a.d - b.d);
     return { GW, GH, objs: up, html: `<div class="ground" style="width:${GW}px;height:${GH}px">${flat}</div><div class="objs">${up.map((u, i) => `<div class="bb ${u.cls}" data-i="${i}" style="z-index:${i + 1}"><div class="bbi" style="width:${u.w}px;left:${-u.w / 2}px">${u.html}</div></div>`).join('')}</div>` };
   }
 
