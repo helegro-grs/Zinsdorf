@@ -109,8 +109,9 @@
     const plazaCell = P.cells.find(x => x.type === 'plaza');
     for (const cell of P.cells) {
       if (cell.void) {
-        const bx = colX[cell.c], by = rowY[cell.r], W = bw(cell.c), H = bh(cell.r), kind = TREES[(cell.r * 3 + cell.c) % TREES.length];
-        for (let gy = by + 80; gy <= by + H - 60; gy += 150) for (let gx = bx + 80; gx <= bx + W - 60; gx += 150) treeAt(gx + (r() - 0.5) * 20, gy + (r() - 0.5) * 20, kind, 92 + r() * 16);
+        const bx = colX[cell.c], by = rowY[cell.r], W = bw(cell.c), H = bh(cell.r);
+        const count = Math.floor((H - 140) / 150 + 1) * Math.floor((W - 140) / 150 + 1);
+        for (let k = 0; k < count; k++) treeAt(bx + 70 + r() * (W - 140), by + 70 + r() * (H - 140), TREES[Math.floor(r() * TREES.length)], 78 + r() * 50);
         continue;
       }
       const bx = colX[cell.c], by = rowY[cell.r], W = bw(cell.c), H = bh(cell.r);
@@ -142,7 +143,7 @@
         flat += `<div class="yard" style="left:${X(ix)}px;top:${Y(iy)}px;width:${iw}px;height:${ih}px"></div>`;
         const yh = ih - LOT - GAP;
         if (yh > 40) {
-          for (let hx = ix + 70; hx <= ix + iw - 60; hx += 150) stand(hx, iy + 16, 120, IMG('hecke'));
+          for (let hx = ix + 80; hx <= ix + iw - 70; hx += 150) stand(hx, iy + 30, 118, `<div class="flip">${IMG('hecke')}</div>`);
           treeAt(ix + iw - 60, iy + yh * 0.55, TREES[(cell.r + cell.c) % 5], 96);
           const extra = ['hundehuette', 'blumenbeet', 'steinbeet'][(cell.r * 5 + cell.c) % 3];
           if (extra === 'hundehuette') stand(ix + 90, iy + yh * 0.85, 90, IMG(extra)); else decal(ix + 110, iy + yh * 0.6, Math.min(130, yh * 0.8), IMG(extra));
@@ -236,12 +237,20 @@
       stand(x, y + 14, kind === 'bus' ? 110 : 84, `<div class="${horiz ? 'flip' : ''}">${IMG(kind)}</div>`);
     }
 
-    // ---- Waldgruppen außerhalb des Ortes, mit Abstand zum Ortsrand
-    const groves = [[-M * 0.55, TH * 0.2], [-M * 0.55, TH * 0.65], [TW * 0.3, -M * 0.55], [TW * 0.75, -M * 0.55], [TW * 0.2, TH + M * 0.5], [TW * 0.6, TH + M * 0.5], [-M * 0.5, -M * 0.5]];
-    groves.forEach(([gx0, gy0], gi) => {
-      const kind = TREES[gi % TREES.length];
-      for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2, rr = k ? 70 + r() * 40 : 0; treeAt(gx0 + Math.cos(a) * rr, gy0 + Math.sin(a) * rr, k % 3 === 2 ? 'tanne' : kind, 100 + r() * 20) }
-    });
+    // ---- Natürlicher Wald außerhalb des Ortes: lockere, unregelmäßige Gruppen aus gemischten Bäumen
+    const inTown = (x, y) => x > -90 && x < TW + 90 && y > -90 && y < TH + 90;
+    const centers = [];
+    for (let k = 0; k < 11; k++) {
+      const side = Math.floor(r() * 3);
+      centers.push(side === 0 ? [-M * (0.25 + r() * 0.55), -M * 0.6 + r() * (TH + M * 1.2)] : side === 1 ? [-M * 0.6 + r() * (TW * 0.85 + M), -M * (0.25 + r() * 0.55)] : [-M * 0.6 + r() * (TW * 0.85 + M), TH + M * (0.25 + r() * 0.5)]);
+    }
+    for (let k = 0, tries = 0; k < 49 && tries < 600; tries++) {
+      const [cx0, cy0] = centers[Math.floor(r() * centers.length)];
+      const ang = r() * Math.PI * 2, dist = Math.pow(r(), 0.7) * 150;
+      const x = cx0 + Math.cos(ang) * dist, y = cy0 + Math.sin(ang) * dist;
+      if (inTown(x, y) || x < -M + 30 || y < -M + 30 || y > TH + M - 30 || x > TW + M * 0.2) continue;
+      treeAt(x, y, r() < 0.35 ? 'tanne' : TREES[Math.floor(r() * TREES.length)], 80 + r() * 60); k++;
+    }
     up.sort((a, b) => a.d - b.d);
     return { GW, GH, objs: up, html: `<div class="ground" style="width:${GW}px;height:${GH}px">${flat}</div><div class="objs">${up.map((u, i) => `<div class="bb ${u.cls}" data-i="${i}" style="z-index:${i + 1}"><div class="bbi" style="width:${u.w}px;left:${-u.w / 2}px">${u.html}</div></div>`).join('')}</div>` };
   }
