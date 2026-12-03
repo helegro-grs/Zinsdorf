@@ -73,11 +73,12 @@
     try {
       const v = await ZD.village();
       const pct = Math.min(100, Math.round(100 * v.class_earned / Math.max(1, v.goal)));
-      app.innerHTML = `<h2>Klassendorf</h2>
-        <p class="muted" style="margin:0 0 8px">Gemeinsames Ziel: <b>${esc(v.goal_name)}</b> – wenn die Klasse zusammen ${v.goal} Münzen verdient hat.</p>
-        <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
-        <p class="note">${v.class_earned} von ${v.goal} Münzen (${pct} %)${pct >= 100 ? ' – geschafft!' : ''}</p>
-        <div class="village">${v.plots.map(p => plotHTML(p, { me: p.nickname.toLowerCase() === me.nick.toLowerCase() })).join('')}</div>`;
+      app.innerHTML = `<div class="mapbar"><div><h2>Klassendorf</h2>
+        <p class="muted" style="margin:0">Gemeinsames Ziel: <b>${esc(v.goal_name)}</b> am Ende der Straße – ${v.class_earned} von ${v.goal} Münzen (${pct} %).</p></div>
+        <button class="ghost small" id="findme">Zu meinem Grundstück</button></div>
+        <div class="mapwrap" id="map"></div>`;
+      ZDMAP.renderMap($('#map'), v, me.nick);
+      $('#findme').onclick = () => { const m = app.querySelector('.plot.me'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'center' }) };
     } catch (e) { app.innerHTML = `<h2>Klassendorf</h2><p class="err">${esc(e.message)}</p>` }
   }
 

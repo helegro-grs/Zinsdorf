@@ -107,8 +107,8 @@
     app.innerHTML = '<h2>Klassendorf</h2><p class="muted">Wird geladen …</p>';
     try {
       const v = await ZD.village(); const pct = Math.min(100, Math.round(100 * v.class_earned / Math.max(1, v.goal)));
-      app.innerHTML = `<h2>Klassendorf</h2><p class="muted" style="margin:0 0 8px">Ziel „${esc(v.goal_name)}“: ${v.class_earned} von ${v.goal} Münzen (${pct} %)</p>
-        <div class="progress"><span style="width:${pct}%"></span></div><div class="village">${v.plots.map(p => plotHTML(p)).join('')}</div>`;
+      app.innerHTML = `<h2>Klassendorf</h2><p class="muted" style="margin:0">Ziel „${esc(v.goal_name)}“: ${v.class_earned} von ${v.goal} Münzen (${pct} %)</p><div class="mapwrap" id="map"></div>`;
+      ZDMAP.renderMap($('#map'), v, null);
     } catch (e) { fail(e) }
   }
 
