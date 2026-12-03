@@ -143,7 +143,7 @@
         flat += `<div class="yard" style="left:${X(ix)}px;top:${Y(iy)}px;width:${iw}px;height:${ih}px"></div>`;
         const yh = ih - LOT - GAP;
         if (yh > 40) {
-          for (let hx = ix + 80; hx <= ix + iw - 70; hx += 150) stand(hx, iy + 30, 118, `<div class="flip">${IMG('hecke')}</div>`);
+          for (let hx = ix + 70; hx <= ix + iw - 60; hx += 100) stand(hx, iy + 30, 118, `<div class="flip">${IMG('hecke')}</div>`);
           treeAt(ix + iw - 60, iy + yh * 0.55, TREES[(cell.r + cell.c) % 5], 96);
           const extra = ['hundehuette', 'blumenbeet', 'steinbeet'][(cell.r * 5 + cell.c) % 3];
           if (extra === 'hundehuette') stand(ix + 90, iy + yh * 0.85, 90, IMG(extra)); else decal(ix + 110, iy + yh * 0.6, Math.min(130, yh * 0.8), IMG(extra));
@@ -177,7 +177,7 @@
           stand(x + px + 16, y + py + ph * 0.5, 60, IMG('schilf'));
         } else {
           const d = wide ? `M ${w * 0.08} 0 C ${w * 0.35} ${h * 0.5}, ${w * 0.25} ${h * 0.6}, ${w * 0.6} ${h * 0.62} S ${w * 0.9} ${h * 0.4}, ${w} ${h * 0.45}` : `M 0 ${h * 0.08} C ${w * 0.5} ${h * 0.35}, ${w * 0.6} ${h * 0.25}, ${w * 0.62} ${h * 0.6} S ${w * 0.4} ${h * 0.9}, ${w * 0.45} ${h}`;
-          g += `<path d="${d}" stroke="#b7a98a" stroke-width="58" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#3d9ed6" stroke-width="44" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#7cc8ef" stroke-width="6" stroke-dasharray="30 40" fill="none"/>` + path;
+          g += path + `<path d="${d}" stroke="#b7a98a" stroke-width="58" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#3d9ed6" stroke-width="44" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#5fb4e4" stroke-width="18" fill="none" stroke-linecap="round" opacity=".55"/>`;
           stand(...(wide ? P(0.6, 0.7) : P(0.7, 0.6)), Math.min(140, m * 0.55), IMG('bruecke'));
           stand(...P(0.18, 0.36), 56, IMG('schilf'));
         }
