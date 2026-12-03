@@ -78,7 +78,7 @@
         <button class="ghost small" id="findme">Zu meinem Grundstück</button></div>
         <div class="mapwrap" id="map"></div>`;
       ZDMAP.renderMap($('#map'), v, me.nick);
-      $('#findme').onclick = () => { const m = app.querySelector('.plot.me'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'center' }) };
+      $('#findme').onclick = () => { const m = app.querySelector('.bb.me') || app.querySelector('.lot.mine'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }) };
     } catch (e) { app.innerHTML = `<h2>Klassendorf</h2><p class="err">${esc(e.message)}</p>` }
   }
 

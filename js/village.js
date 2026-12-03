@@ -23,8 +23,8 @@
     const items = plot.items || [];
     const house = BUILD.find(b => items.includes(b));
     const fig = figureFor(plot.nickname), full = FULL.includes(fig);
-    let h = `<div class="plot ${opt.me ? 'me' : ''} ${opt.big ? 'big' : ''} ${opt.map ? 'map' : ''}" role="img" aria-label="Grundstück von ${esc(plot.nickname)}${house ? '' : ', noch leer'}">`;
-    if (!house) h += `<div class="empty">Bauplatz</div>`;
+    let h = `<div class="plot ${opt.me && !opt.bb ? 'me' : ''} ${opt.big ? 'big' : ''} ${opt.bb ? 'bbplot' : ''}" role="img" aria-label="Grundstück von ${esc(plot.nickname)}${house ? '' : ', noch leer'}">`;
+    if (!house && !opt.bb) h += `<div class="empty">Bauplatz</div>`;
     for (const id of [...items.filter(i => POS[i] && !BUILD.includes(i)), house].filter(Boolean)) {
       const [l, b, w, z] = POS[id];
       h += `<img src="img/artikel/${id}.png" alt="" style="left:${l}%;bottom:${b}%;width:${w}%;z-index:${z}">`;
@@ -40,5 +40,5 @@
     h += `<div class="sign ${items.includes('goldschild') ? 'gold' : ''}" style="font-size:clamp(7px,${fs.toFixed(2)}cqw,24px)"><small>Grundstück von</small>${esc(plot.nickname)}</div></div>`;
     return h;
   }
-  window.ZDV = { plotHTML, figureFor, esc };
+  window.ZDV = { plotHTML, figureFor, esc, FULL };
 })();
