@@ -44,6 +44,7 @@
     if (!me) return loginView();
     const v = (location.hash || '#mein').slice(1);
     document.querySelectorAll('#nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+    app.classList.remove('game');
     ({ mein: viewMein, tests: viewTests, shop: viewShop, dorf: viewDorf }[v] || viewMein)();
     window.scrollTo(0, 0);
   }
@@ -69,16 +70,22 @@
 
   // ---------- Klassendorf ----------
   async function viewDorf() {
-    app.innerHTML = '<h2>Klassendorf</h2><p class="muted">Wird geladen …</p>';
+    app.innerHTML = '<p class="muted">Das Zinsdorf wird geladen …</p>';
     try {
       const v = await ZD.village();
       const pct = Math.min(100, Math.round(100 * v.class_earned / Math.max(1, v.goal)));
-      app.innerHTML = `<div class="mapbar"><div><h2>Klassendorf</h2>
-        <p class="muted" style="margin:0">Gemeinsames Ziel: <b>${esc(v.goal_name)}</b> am Ende der Straße – ${v.class_earned} von ${v.goal} Münzen (${pct} %).</p></div>
-        <button class="ghost small" id="findme">Zu meinem Grundstück</button></div>
-        <div class="mapwrap" id="map"></div>`;
-      ZDMAP.renderMap($('#map'), v, me.nick);
-      $('#findme').onclick = () => { const m = app.querySelector('.bb.me') || app.querySelector('.lot.mine'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }) };
+      const lvl = 1 + Math.floor(status.earned / 100), xp = status.earned % 100;
+      const hud = `<div class="hud">
+          <div><div class="pill"><span class="ico"><img src="img/figuren/${ZDV.figureFor(status.nickname)}.png" alt=""></span><span>${esc(status.nickname)}<small>Stufe ${lvl}</small><div class="bar"><i style="width:${xp}%"></i></div></span></div></div>
+          <div><div class="pill goal"><span class="ico"><img src="img/artikel/brunnen.png" alt="" style="object-fit:contain;width:80%;height:80%"></span><span>${esc(v.goal_name)}<small>${pct} % gebaut</small><div class="bar"><i style="width:${pct}%"></i></div></span></div>
+          <div class="pill coins"><span class="ico"><svg viewBox="0 0 52 52" width="34" height="34"><circle cx="26" cy="28" r="22" fill="#c98a0f"/><circle cx="26" cy="25" r="22" fill="#f2b632"/><text x="26" y="32" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="19" fill="#8a5a00">Z</text></svg></span><b>${status.balance}</b></div></div></div>
+        <div class="hud-btns"><button class="hud-btn blue" id="hMe"><img src="img/figuren/${ZDV.figureFor(status.nickname)}.png" alt="">Ich</button><button class="hud-btn" id="hTest"><img src="img/artikel/rechner.png" alt="">Tests</button><button class="hud-btn" id="hShop"><img src="img/artikel/geldsack.png" alt="">Shop</button></div>`;
+      app.classList.add('game');
+      app.innerHTML = `<h2 class="sr-only" style="position:absolute;left:-9999px">Klassendorf</h2><div class="mapwrap" id="map"></div>`;
+      const m = ZDMAP.renderMap($('#map'), v, me.nick, hud);
+      $('#hMe').onclick = () => m.focusMe();
+      $('#hTest').onclick = () => location.hash = '#tests';
+      $('#hShop').onclick = () => location.hash = '#shop';
     } catch (e) { app.innerHTML = `<h2>Klassendorf</h2><p class="err">${esc(e.message)}</p>` }
   }
 

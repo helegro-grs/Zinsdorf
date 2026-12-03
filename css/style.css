@@ -97,34 +97,60 @@ table.res td.n,table.res th.n{text-align:right;font-variant-numeric:tabular-nums
 @media(prefers-reduced-motion:reduce){.bump{animation:none}}
 @media(max-width:600px){nav a.out{margin-left:0}.wallet b{font-size:22px}}
 @media print{.band,nav,.noprint,.demo{display:none!important}main{margin:0}.card{box-shadow:none;border:0}}
-/* 3D-Landschaft */
-.mapwrap{position:relative;margin-top:16px;border-radius:20px;overflow:hidden;border:2px solid #6aa851;background:linear-gradient(180deg,#bfe4f6 0,#e3f3fb 120px,#93cf77 121px)}
-.world .sky{position:absolute;left:0;right:0;top:0;height:130px;pointer-events:none}
-.world .sky svg{position:absolute;left:0;bottom:0;width:100%;height:90px}
-.world .zoom{position:absolute;right:10px;top:10px;z-index:5;display:flex;gap:6px}
-.world .zoom button{min-width:40px;font-size:20px;line-height:1;background:rgba(13,74,79,.9)}
-.world .viewport{position:relative;overflow:auto;z-index:1;-webkit-overflow-scrolling:touch}
-.world .stage{position:relative}
-.world .ground{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d;background:
-  radial-gradient(circle at 30% 40%,rgba(255,255,255,.16) 0 6%,transparent 7%) 0 0/130px 110px,
-  radial-gradient(circle at 70% 70%,rgba(0,60,0,.07) 0 9%,transparent 10%) 0 0/170px 150px,#8fcb70;
-  box-shadow:inset 0 0 0 3px #6aa851}
-.world .land,.world .roads{position:absolute;left:0;top:0}
-.world .lot{position:absolute;border-radius:14px;background:#a6dc8a;border:3px dashed rgba(110,70,25,.5);display:grid;place-items:center}
-.world .lot.mine{background:#c9eba8;border:4px solid #f2b632;box-shadow:0 0 0 6px rgba(242,182,50,.35)}
-.world .lot.free span{font-weight:700;font-size:26px;color:rgba(70,100,50,.55)}
-.world .square{position:absolute;border-radius:26px;border:4px solid #b8a67e;background:repeating-linear-gradient(0deg,#e8dfc8 0 24px,#ddd2b6 24px 26px),#e8dfc8}
-.world .square.done{background:repeating-conic-gradient(#efe6cf 0 25%,#e3d7ba 0 50%) 0 0/40px 40px}
-.world .bb{position:absolute;transform-origin:50% 100%;pointer-events:none}
-.world .bb img{display:block;width:100%;height:auto}
-.world .bb svg{display:block;margin:0 auto}
-.world .tree svg{filter:drop-shadow(0 4px 2px rgba(0,0,0,.2))}
-.world .figgrp{display:flex;flex-direction:column;align-items:center}
-.world .figgrp img{width:92%;max-height:150px;object-fit:contain;object-position:bottom;margin-bottom:-6px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
-.world .figgrp img.full{width:58%}
-.world .figgrp .sign{position:relative;z-index:1;width:100%;background:linear-gradient(180deg,#e2ab6b,#c98a4b);color:#3b2410;border:2px solid #7a4a1e;border-radius:8px;padding:1px 4px 2px;text-align:center;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 3px rgba(0,0,0,.25)}
-.world .figgrp .sign small{display:block;font-weight:500;font-size:.66em;opacity:.85}
-.world .figgrp .sign.gold{background:linear-gradient(180deg,#fff0a8,#f2b632 55%,#d99a1a);border-color:#9a6a00;color:#4a3000;box-shadow:0 0 0 2px #fff6cf,0 0 12px rgba(242,182,50,.9)}
+/* Isometrische Stadt */
+.mapwrap.iso{position:relative;margin-top:10px;height:clamp(440px,74vh,820px);border-radius:22px;overflow:hidden;border:3px solid #2c5f2e;background:#86c267}
+.iso .viewport{position:absolute;inset:0;z-index:0;overflow:auto;cursor:grab;scrollbar-width:thin;outline:none}
+.iso .viewport.drag{cursor:grabbing;user-select:none}
+.iso .stage{position:relative}
+.iso .ground{position:absolute;left:0;top:0;transform-origin:0 0;background:
+  radial-gradient(circle at 30% 40%,rgba(255,255,255,.14) 0 6%,transparent 7%) 0 0/120px 100px,
+  radial-gradient(circle at 70% 70%,rgba(0,60,0,.07) 0 9%,transparent 10%) 0 0/160px 140px,#8cc96c}
+.iso .land,.iso .roads{position:absolute;left:0;top:0}
+.iso .lot{position:absolute;background:#a3db82;border:3px solid #6fae52;border-radius:6px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.3)}
+.iso .lot b{position:absolute;left:7px;top:4px;font-size:15px;color:rgba(40,80,30,.55)}
+.iso .lot.free{background:repeating-linear-gradient(45deg,#bcdc96 0 10px,#b1d48b 10px 20px);display:grid;place-items:center}
+.iso .lot.free span{font-weight:800;font-size:22px;color:rgba(70,100,50,.5)}
+.iso .lot.mine{background:#c4ec9f;border-color:#f2b632;box-shadow:0 0 0 6px rgba(242,182,50,.6),inset 0 0 0 3px rgba(255,255,255,.5)}
+.iso .square{position:absolute;border-radius:8px;border:3px solid #a89a76;background:repeating-linear-gradient(0deg,transparent 0 28px,rgba(0,0,0,.06) 28px 30px),repeating-linear-gradient(90deg,#e6dcc2 0 28px,#d9cdb0 28px 30px)}
+.iso .square.done{background:repeating-conic-gradient(#efe6cf 0 25%,#e0d3b4 0 50%) 0 0/40px 40px}
+.iso .park{position:absolute;background:#79bd5a;border-radius:10px;border:3px solid #5d9f44}
+.iso .park i{position:absolute;background:#4fb0e0;border-radius:50%;border:5px solid #e9d79c}
+.iso .objs{position:absolute;left:0;top:0}
+.iso .bb{position:absolute;width:0;height:0;transform-origin:0 0;pointer-events:none}
+.iso .bbi{position:absolute;bottom:0;text-align:center}
+.iso .bbi img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
+.iso .bbi svg{display:block;margin:0 auto}
+.iso .figgrp{display:flex;flex-direction:column;align-items:center}
+.iso .figgrp img{width:96%;max-height:96px;object-fit:contain;object-position:bottom;margin-bottom:-5px}
+.iso .figgrp img.full{width:60%}
+.iso .figgrp .sign{position:relative;z-index:1;max-width:100%;background:linear-gradient(180deg,#e9b678,#c98a4b);color:#3b2410;border:2px solid #7a4a1e;border-radius:7px;padding:1px 6px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.iso .figgrp .sign.gold{background:linear-gradient(180deg,#fff0a8,#f2b632 55%,#d99a1a);border-color:#9a6a00;color:#4a3000;box-shadow:0 0 0 2px #fff6cf,0 0 10px rgba(242,182,50,.95)}
+.iso .barrier{height:18px;border-radius:3px;border:2px solid #7a2a1a;background:repeating-linear-gradient(-45deg,#e8452c 0 10px,#fff 10px 20px)}
+.iso .goal-sign{display:inline-block;min-width:200px;background:linear-gradient(180deg,#ffffff,#eef6ff);border:3px solid #1d6fb0;border-radius:14px;padding:5px 12px 8px;box-shadow:0 4px 0 #13507f,0 6px 10px rgba(0,0,0,.25);font-size:15px;color:#123}
+.iso .goal-sign b{display:block;font-size:17px}
+.iso .goal-sign span{display:block;font-weight:700;color:#1d6fb0}
+.iso .goal-sign .bar,.hud .bar{height:11px;border-radius:6px;background:rgba(0,0,0,.15);overflow:hidden;margin-top:4px}
+.iso .goal-sign .bar i,.hud .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffe066,#f29f1d)}
+/* Spiel-Oberfläche */
+.hud{position:absolute;left:10px;right:10px;top:10px;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;flex-wrap:wrap}
+.hud>div{display:flex;gap:10px;flex-wrap:wrap}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:8px;color:#fff;border:3px solid #fff;border-radius:999px;padding:3px 16px 3px 3px;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.35);box-shadow:0 3px 0 rgba(0,0,0,.25),0 5px 10px rgba(0,0,0,.2);background:linear-gradient(180deg,#3aa0e6,#1d6fb0);font-size:15px;line-height:1.1}
+.pill .ico{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#d7ecfb);display:grid;place-items:center;overflow:hidden;flex:none;border:2px solid rgba(0,0,0,.15)}
+.pill .ico img{width:118%;height:118%;object-fit:cover;object-position:top}
+.pill small{display:block;font-weight:600;font-size:12px;opacity:.95}
+.pill .bar{width:110px}
+.pill.coins{background:linear-gradient(180deg,#ffd451,#f0a01e);color:#5a3500;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.pill.coins b{font-size:22px}
+.pill.goal{background:linear-gradient(180deg,#5ccf6a,#2f9a3f)}
+.hud-btns{position:absolute;right:12px;bottom:14px;z-index:5;display:flex;gap:12px}
+.hud-btn{width:72px;height:72px;border-radius:50%;border:3px solid #fff;padding:0;background:radial-gradient(circle at 35% 30%,#ffe27a,#f29f1d);box-shadow:0 5px 0 #b86d00,0 8px 12px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5a3500;font-weight:800;font-size:11px;cursor:pointer}
+.hud-btn img{width:40px;height:34px;object-fit:contain}
+.hud-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b86d00}
+.hud-btn.blue{background:radial-gradient(circle at 35% 30%,#7cc8ff,#1d6fb0);box-shadow:0 5px 0 #13507f,0 8px 12px rgba(0,0,0,.3);color:#fff}
+.hud-zoom{position:absolute;left:12px;bottom:14px;z-index:5;display:flex;flex-direction:column;gap:8px}
+.hud-zoom button{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;border:3px solid #fff;background:linear-gradient(180deg,#3aa0e6,#1d6fb0);font-size:24px;font-weight:800;box-shadow:0 4px 0 #13507f}
+.card.game{padding:10px}
+@media(max-width:600px){.pill{font-size:13px;padding-right:10px}.pill .ico{width:34px;height:34px}.pill .bar{width:70px}.hud-btn{width:58px;height:58px}.hud-btn img{width:30px;height:26px}.pill.goal{display:none}}
 .plot.bbplot{aspect-ratio:1/0.9;background:none;border:0;overflow:visible;border-radius:0}
 .plot.bbplot::after{display:none}
 .plot.bbplot img{filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
