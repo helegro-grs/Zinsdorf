@@ -5,6 +5,6 @@
 // Nach dem Einrichten von Supabase hier eintragen
 // (Supabase-Dashboard → Project Settings → API):
 window.ZINSDORF_CONFIG = {
-  supabaseUrl: '',      // z. B. 'https://abcdefgh.supabase.co'
-  supabaseKey: ''       // der "anon public"-Schlüssel
+  supabaseUrl: 'https://zhrqdebjvfqqmkkxsrqa.supabase.co',
+  supabaseKey: 'sb_publishable_SNW41HLYeiNY_9c7CzTH0Q_hFr9gpke'   // öffentlicher Schlüssel (darf in der Webseite stehen)
 };
