@@ -133,7 +133,7 @@
     const b = status.best || {};
     app.innerHTML = `<h2>Kurztests</h2><p class="muted" style="margin:0">Pro Kapitel zählt dein bester Versuch. Kapitel 7–9 sind Zusatzkapitel für Profis.</p>
       <div class="grid">${Object.entries(CHAPTERS).map(([n, c]) => { const r = b[n]; const badge = r && r.right >= 5;
-        return `<button class="tile ${badge ? 'done' : ''}" data-ch="${n}"><span class="n">Kapitel ${n}${c.extra ? ' · Zusatz' : ''}</span><span class="t">${c.t}</span><span class="s"><span>${r ? `<b>${r.coins}</b> / 80 Münzen` : 'noch nicht gemacht'}</span>${badge ? `<span class="pill g">${c.badge}</span>` : ''}</span></button>` }).join('')}</div>`;
+        return `<button class="tile ${badge ? 'done' : ''}" data-ch="${n}"><span class="n">Kapitel ${n}${c.extra ? ' · Zusatz' : ''}</span><span class="t">${c.t}</span><span class="s"><span>${r ? `<b>${r.coins}</b> / 80 Münzen` : 'noch nicht gemacht'}</span></span>${badge ? `<span class="pill g badge">${c.badge}</span>` : ''}</button>` }).join('')}</div>`;
     app.querySelectorAll('.tile').forEach(t => t.onclick = () => intro(+t.dataset.ch));
   }
   function intro(ch) {

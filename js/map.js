@@ -23,33 +23,46 @@
     kiosk: `<svg viewBox="0 0 100 110"><ellipse cx="50" cy="106" rx="44" ry="4" fill="rgba(0,0,0,.18)"/><rect x="14" y="50" width="72" height="56" fill="#fff4dc" stroke="#b5723a" stroke-width="2"/><rect x="24" y="60" width="52" height="22" fill="#bfe3f5" stroke="#7a4a1e"/>${Array.from({ length: 6 }, (_, i) => `<path d="M${8 + i * 14} 34 h14 v14 q-7 8 -14 0 z" fill="${i % 2 ? '#fff' : '#e8452c'}"/>`).join('')}<rect x="6" y="30" width="88" height="6" fill="#c0392b"/><circle cx="50" cy="16" r="12" fill="#f7c6d9"/><polygon points="42,22 58,22 50,40" fill="#e3a54b"/><text x="50" y="98" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="11" fill="#7a4a1e">EIS</text></svg>`,
     fountain: `<svg viewBox="0 0 120 90"><ellipse cx="60" cy="74" rx="56" ry="14" fill="#a89a76"/><ellipse cx="60" cy="70" rx="50" ry="11" fill="#5fb7e6"/><rect x="54" y="30" width="12" height="40" fill="#c7c2b4"/><ellipse cx="60" cy="30" rx="20" ry="5" fill="#c7c2b4"/><path d="M60 28 C 50 6, 40 10, 34 30 M60 28 C 70 6, 80 10, 86 30 M60 28 V 4" stroke="#8fd3ff" stroke-width="3" fill="none"/></svg>`,
     lamp: `<svg viewBox="0 0 30 110"><ellipse cx="15" cy="107" rx="9" ry="3" fill="rgba(0,0,0,.2)"/><rect x="13" y="20" width="4" height="86" fill="#3d4a55"/><rect x="9" y="102" width="12" height="5" fill="#3d4a55"/><path d="M5 20 h20 l-4 -12 h-12 z" fill="#3d4a55"/><rect x="9" y="12" width="12" height="8" fill="#ffe27a"/></svg>`,
-    car: c => `<svg viewBox="0 0 120 60"><ellipse cx="60" cy="56" rx="56" ry="4" fill="rgba(0,0,0,.25)"/><path d="M8 44 V30 Q10 24 20 22 L38 20 L52 8 H86 L100 22 Q112 24 114 32 V44 Z" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="2"/><path d="M56 12 H84 L94 22 H48 Z" fill="#cfe9f7"/><line x1="70" y1="12" x2="70" y2="22" stroke="${c}" stroke-width="3"/><circle cx="32" cy="46" r="9" fill="#222"/><circle cx="32" cy="46" r="4" fill="#bbb"/><circle cx="92" cy="46" r="9" fill="#222"/><circle cx="92" cy="46" r="4" fill="#bbb"/><rect x="106" y="30" width="6" height="5" fill="#ffe27a"/></svg>`,
+    car: k => CAR.replace(/TOP/g, CARPAL[k % CARPAL.length][0]).replace(/FRONT/g, CARPAL[k % CARPAL.length][1]).replace(/SIDE/g, CARPAL[k % CARPAL.length][2]),
     flag: `<svg viewBox="0 0 40 100"><rect x="6" y="6" width="3" height="92" fill="#666"/><path d="M9 8 h26 l-6 9 l6 9 h-26 z" fill="#2f74b8"/></svg>`
   };
+  const CAR = "<svg viewBox=\"0 0 130 112\"><ellipse cx=\"63.0\" cy=\"82.5\" rx=\"52\" ry=\"20\" fill=\"rgba(0,0,0,.25)\"/><polygon points=\"20.0,71.0 80.0,101.0 80.0,86.0 20.0,56.0\" fill=\"SIDE\"/><polygon points=\"106.0,88.0 80.0,101.0 80.0,86.0 106.0,73.0\" fill=\"FRONT\"/><polygon points=\"46.0,43.0 106.0,73.0 80.0,86.0 20.0,56.0\" fill=\"TOP\"/><polygon points=\"35.8,61.3 65.8,76.3 63.2,61.0 41.6,50.2\" fill=\"#2d4a63\"/><polygon points=\"86.6,65.9 65.8,76.3 63.2,61.0 82.0,51.6\" fill=\"#7fb6da\"/><polygon points=\"60.4,40.8 82.0,51.6 63.2,61.0 41.6,50.2\" fill=\"TOP\"/><line x1=\"52.6\" y1=\"69.7\" x2=\"53.0\" y2=\"55.9\" stroke=\"SIDE\" stroke-width=\"2.5\"/><ellipse cx=\"32.0\" cy=\"74.0\" rx=\"7\" ry=\"8\" fill=\"#1c1c1c\"/><ellipse cx=\"32.0\" cy=\"74.0\" rx=\"3\" ry=\"3.5\" fill=\"#9a9a9a\"/><ellipse cx=\"68.0\" cy=\"92.0\" rx=\"7\" ry=\"8\" fill=\"#1c1c1c\"/><ellipse cx=\"68.0\" cy=\"92.0\" rx=\"3\" ry=\"3.5\" fill=\"#9a9a9a\"/><ellipse cx=\"100.8\" cy=\"82.3\" rx=\"3\" ry=\"2.2\" fill=\"#fff6c4\"/><ellipse cx=\"85.2\" cy=\"90.2\" rx=\"3\" ry=\"2.2\" fill=\"#fff6c4\"/><line x1=\"49.0\" y1=\"44.5\" x2=\"103.0\" y2=\"71.5\" stroke=\"rgba(255,255,255,.45)\" stroke-width=\"2\"/></svg>";
+  const CARPAL = [['#f05a45','#d6402d','#a92d1f'],['#4a90d9','#2f74b8','#22568a'],['#ffd451','#f0b429','#c08a12'],['#5cc97a','#3fae5f','#2b8346'],['#f4f4f4','#d9d9d9','#b5b5b5'],['#9b7ef0','#7b5be0','#5a3fb3'],['#56606a','#3e464e','#2a3036']];
   const crane = `<svg viewBox="0 0 120 170" width="100%"><rect x="50" y="20" width="12" height="148" fill="#f2b632" stroke="#8a5a00" stroke-width="2"/>${Array.from({ length: 12 }, (_, i) => `<line x1="50" y1="${24 + i * 12}" x2="62" y2="${36 + i * 12}" stroke="#8a5a00" stroke-width="1.5"/>`).join('')}<rect x="4" y="14" width="114" height="10" fill="#f2b632" stroke="#8a5a00" stroke-width="2"/><rect x="58" y="4" width="10" height="12" fill="#e8452c"/><line x1="18" y1="24" x2="18" y2="80" stroke="#444" stroke-width="2"/><rect x="10" y="80" width="16" height="12" fill="#c98a4b" stroke="#6b3b12"/><rect x="98" y="24" width="16" height="16" fill="#777"/><rect x="40" y="160" width="32" height="10" fill="#666"/></svg>`;
 
   // ---------- Stadtplan ----------
   // Spaltenbreiten und Zeilenhöhen in Grundstücken: so entstehen unterschiedlich große Blöcke
-  const COLW = [2, 1, 3, 1, 2], ROWH = [2, 1, 2, 1, 2, 1, 2];
+  const COLW = [2, 1, 3, 1, 2, 3, 1, 2], ROWH = [2, 1, 2, 1, 2, 1, 2, 1, 2];
   const PARKS = ['spielplatz', 'teich', 'sport', 'blumen', 'picknick'];
+  const lotsIn = cell => Math.min(3, cell.w);           // höchstens 3 Grundstücke nebeneinander
   function plan(n) {
-    for (let cols = 4; cols <= 5; cols++) for (let rows = 2; rows <= ROWH.length; rows++) {
-      const cells = [];
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push({ r, c, w: COLW[c], h: ROWH[r], type: (r + c) % 2 === 0 ? 'lots' : 'park' });
-      const parks = cells.filter(x => x.type === 'park');
-      // Marktplatz: der Park, der der Mitte am nächsten liegt
-      const mr = (rows - 1) / 2, mc = (cols - 1) / 2;
-      const plaza = parks.slice().sort((a, b) => (Math.abs(a.r - mr) + Math.abs(a.c - mc)) - (Math.abs(b.r - mr) + Math.abs(b.c - mc)) || b.w * b.h - a.w * a.h)[0];
-      if (plaza) plaza.type = 'plaza';
-      const cap = cells.filter(x => x.type === 'lots').reduce((a, x) => a + x.w * x.h, 0);
-      if (cap >= n || (cols === 5 && rows === ROWH.length)) return { cols, rows, cells };
+    for (let size = 0; size < 12; size++) {
+      const cols = 4 + Math.ceil(size / 2), rows = 3 + Math.floor(size / 2);
+      for (let seed = 1; seed < 40; seed++) {
+        const r = rng(seed * 97 + size);
+        const cells = [];
+        for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+          const edge = y === 0 || x === 0 || y === rows - 1 || x === cols - 1, corner = (y === 0 || y === rows - 1) && (x === 0 || x === cols - 1);
+          cells.push({ r: y, c: x, w: COLW[x % COLW.length], h: ROWH[y % ROWH.length], type: (y + x) % 2 === 0 ? 'lots' : 'park', void: corner ? r() < 0.75 : edge ? r() < 0.35 : false });
+        }
+        // zusammenhängend? (Breitensuche über bebaute Felder)
+        const live = cells.filter(c => !c.void); if (!live.length) continue;
+        const key = c => c.r * cols + c.c, seen = new Set([key(live[0])]), q = [live[0]];
+        while (q.length) { const c = q.pop(); for (const [dy, dx] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nb = cells.find(o => o.r === c.r + dy && o.c === c.c + dx && !o.void); if (nb && !seen.has(key(nb))) { seen.add(key(nb)); q.push(nb) } } }
+        if (seen.size !== live.length) continue;
+        const parks = live.filter(c => c.type === 'park'); if (!parks.length) continue;
+        const mr = (rows - 1) / 2, mc = (cols - 1) / 2;
+        parks.sort((a, b) => (Math.abs(a.r - mr) + Math.abs(a.c - mc)) - (Math.abs(b.r - mr) + Math.abs(b.c - mc)) || b.w * b.h - a.w * a.h)[0].type = 'plaza';
+        const cap = live.filter(c => c.type === 'lots').reduce((a, c) => a + lotsIn(c), 0);
+        if (cap >= n) return { cols, rows, cells };
+      }
     }
   }
 
   function build(v, meNick) {
     const plots = v.plots || [];
     const P = plan(plots.length);
-    const bw = c => COLW[c] * LOT + (COLW[c] - 1) * GAP + 2 * SW, bh = r => ROWH[r] * LOT + (ROWH[r] - 1) * GAP + 2 * SW;
+    const bw = c => COLW[c % COLW.length] * LOT + (COLW[c % COLW.length] - 1) * GAP + 2 * SW, bh = r => ROWH[r % ROWH.length] * LOT + (ROWH[r % ROWH.length] - 1) * GAP + 2 * SW;
     const colX = [R], rowY = [R];
     for (let c = 0; c < P.cols; c++) colX.push(colX[c] + bw(c) + R);
     for (let r = 0; r < P.rows; r++) rowY.push(rowY[r] + bh(r) + R);
@@ -68,18 +81,22 @@
       <path d="M ${GW - M * 0.36} 0 C ${GW - M * 0.5} ${GH * 0.3}, ${GW - M * 0.24} ${GH * 0.55}, ${GW - M * 0.4} ${GH}" fill="none" stroke="#bfe9fb" stroke-width="10" stroke-dasharray="34 26"/>
     </svg>`;
 
-    // ---- Straßen: Asphaltfläche, darauf Blöcke mit Gehweg und runden Bordsteinecken
-    let marks = '', cross = '';
-    for (const x of colX) marks += `<line x1="${X(x + R / 2)}" y1="${Y(0)}" x2="${X(x + R / 2)}" y2="${Y(TH)}"/>`;
-    for (const y of rowY) marks += `<line x1="${X(0)}" y1="${Y(y - 0 + R / 2) - 0}" x2="${X(TW)}" y2="${Y(y + R / 2)}"/>`;
-    for (const x of colX) for (const y of rowY) {
-      cross += `<rect x="${X(x)}" y="${Y(y)}" width="${R}" height="${R}" fill="#5f6469"/>`;
-      for (let k = 0; k < 6; k++) cross += `<rect x="${X(x) + 6 + k * 11}" y="${Y(y) - 16}" width="7" height="14" fill="#f2f2ee"/><rect x="${X(x) - 16}" y="${Y(y) + 6 + k * 11}" width="14" height="7" fill="#f2f2ee"/>`;
+    // ---- Straßen: nur rund um bebaute Blöcke -> unregelmäßige Ortsform
+    const live = P.cells.filter(c => !c.void);
+    let curb = '', asph = '', marks = '', cross = '';
+    for (const c of live) {
+      const x0 = colX[c.c] - R, y0 = rowY[c.r] - R, w = bw(c.c) + 2 * R, h = bh(c.r) + 2 * R;
+      curb += `<rect x="${X(x0) - 14}" y="${Y(y0) - 14}" width="${w + 28}" height="${h + 28}" rx="44"/>`;
+      asph += `<rect x="${X(x0)}" y="${Y(y0)}" width="${w}" height="${h}" rx="34"/>`;
+      const xl = X(x0 + R / 2), xr = X(x0 + w - R / 2), yt = Y(y0 + R / 2), yb = Y(y0 + h - R / 2);
+      marks += `<path d="M${xl + R / 2} ${yt} H${xr - R / 2} M${xl + R / 2} ${yb} H${xr - R / 2} M${xl} ${yt + R / 2} V${yb - R / 2} M${xr} ${yt + R / 2} V${yb - R / 2}"/>`;
+      for (const [cx, cy] of [[x0, y0], [x0 + w - R, y0], [x0, y0 + h - R], [x0 + w - R, y0 + h - R]]) {
+        for (let k = 0; k < 6; k++) cross += `<rect x="${X(cx) + 6 + k * 11}" y="${Y(cy) + R + 4}" width="7" height="14"/><rect x="${X(cx) + R + 4}" y="${Y(cy) + 6 + k * 11}" width="14" height="7"/>`;
+      }
     }
     flat += `<svg class="roads" width="${GW}" height="${GH}" viewBox="0 0 ${GW} ${GH}">
-      <rect x="${X(-16)}" y="${Y(-16)}" width="${TW + 32}" height="${TH + 32}" rx="40" fill="#cfcabd"/>
-      <rect x="${X(0)}" y="${Y(0)}" width="${TW}" height="${TH}" rx="30" fill="#62676c"/>
-      <g stroke="#f4f4f0" stroke-width="4" stroke-dasharray="22 18">${marks}</g>${cross}
+      <g fill="#cfcabd">${curb}</g><g fill="#62676c">${asph}</g>
+      <g stroke="#f4f4f0" stroke-width="4" stroke-dasharray="22 18" fill="none">${marks}</g><g fill="#f2f2ee">${cross}</g>
     </svg>`;
 
     // ---- Blöcke
@@ -87,6 +104,7 @@
     const pct = Math.min(100, Math.round(100 * v.class_earned / Math.max(1, v.goal))), done = pct >= 100;
     const plazaCell = P.cells.find(x => x.type === 'plaza');
     for (const cell of P.cells) {
+      if (cell.void) { const bx = colX[cell.c], by = rowY[cell.r], W = bw(cell.c), H = bh(cell.r); for (let k = 0; k < Math.round(W * H / 9000); k++) { const s2 = 80 + r() * 60; stand(bx + r() * W, by + r() * H, s2, tree(['pine', 'leaf', 'round'][Math.floor(r() * 3)], s2, 90 + Math.round(r() * 40))) } continue }
       const bx = colX[cell.c], by = rowY[cell.r], W = bw(cell.c), H = bh(cell.r);
       const ix = bx + SW, iy = by + SW, iw = W - 2 * SW, ih = H - 2 * SW;
       flat += `<div class="blk" style="left:${X(bx)}px;top:${Y(by)}px;width:${W}px;height:${H}px"></div>`;
@@ -108,14 +126,20 @@
         continue;
       }
       if (cell.type === 'park') { park(PARKS[parkNo++ % PARKS.length], ix, iy, iw, ih); continue }
-      // Grundstücke
-      for (let ry = 0; ry < cell.h; ry++) for (let rx = 0; rx < cell.w; rx++) {
-        const lx = ix + rx * (LOT + GAP), ly = iy + ry * (LOT + GAP);
+      // Grundstücke: höchstens 3 nebeneinander in der vorderen Reihe, dahinter ein grüner Hinterhof
+      const nL = lotsIn(cell), rowTop = iy + ih - LOT, off = (iw - (nL * LOT + (nL - 1) * GAP)) / 2;
+      if (ih > LOT + 1 || iw > nL * LOT + (nL - 1) * GAP + 1) {
+        flat += `<div class="yard" style="left:${X(ix)}px;top:${Y(iy)}px;width:${iw}px;height:${ih}px"></div>`;
+        const yh = ih - LOT - GAP;
+        if (yh > 40) { for (let k = 0; k < Math.max(2, Math.round(iw / 110)); k++) { const s2 = 60 + r() * 40; stand(ix + 30 + r() * (iw - 60), iy + 20 + r() * (yh - 30), s2, tree(['leaf', 'round', 'pine'][Math.floor(r() * 3)], s2, 95 + Math.round(r() * 35))) } if (r() < 0.6) stand(ix + iw * (0.3 + r() * 0.4), iy + yh * 0.7, 80, ART.bench) }
+      }
+      for (let k = 0; k < nL; k++) {
+        const lx = ix + off + k * (LOT + GAP), ly = rowTop;
         const pl = plots[p++]; num++;
         const mine = !!(pl && meNick && pl.nickname.toLowerCase() === meNick.toLowerCase());
         flat += `<div class="lot ${pl ? '' : 'free'} ${mine ? 'mine' : ''}" style="left:${X(lx)}px;top:${Y(ly)}px;width:${LOT}px;height:${LOT}px"><b>${num}</b>${pl ? '' : '<span>frei</span>'}</div>`;
         if (pl) lotStands(pl, lx, ly, mine);
-        else { stand(lx + LOT * 0.3, ly + LOT * 0.7, 30, ART.flag); }
+        else stand(lx + LOT * 0.3, ly + LOT * 0.7, 30, ART.flag);
       }
     }
 
@@ -181,13 +205,14 @@
         `<div class="figgrp"><img class="${full ? 'full' : ''}" src="img/figuren/${fig}.png" alt=""><div class="sign ${items.includes('goldschild') ? 'gold' : ''}" style="font-size:${fs}px">${esc(pl.nickname)}</div></div>`, mine ? 'me' : '');
     }
 
-    // ---- Autos auf den Straßen
-    const COLORS = ['#e8452c', '#2f74b8', '#f2b632', '#3fb46a', '#ffffff', '#7b5be0', '#333a40'];
-    for (let k = 0; k < 10; k++) {
-      const vert = r() < 0.5;
-      const x = vert ? colX[Math.floor(r() * colX.length)] + R * (r() < 0.5 ? 0.28 : 0.72) : 80 + r() * (TW - 160);
-      const y = vert ? 80 + r() * (TH - 160) : rowY[Math.floor(r() * rowY.length)] + R * (r() < 0.5 ? 0.28 : 0.72);
-      stand(x, y, 66, ART.car(COLORS[k % COLORS.length]));
+    // ---- Autos auf den Straßen, in Fahrtrichtung
+    for (let k = 0; k < Math.max(8, live.length); k++) {
+      const c = live[Math.floor(r() * live.length)], x0 = colX[c.c] - R, y0 = rowY[c.r] - R, w = bw(c.c) + 2 * R, h = bh(c.r) + 2 * R;
+      const side = Math.floor(r() * 4), t = 0.2 + r() * 0.6, lane = r() < 0.5 ? 0.3 : 0.7;
+      const horiz = side < 2;
+      const x = horiz ? x0 + w * t : (side === 2 ? x0 : x0 + w - R) + R * lane;
+      const y = horiz ? (side === 0 ? y0 : y0 + h - R) + R * lane : y0 + h * t;
+      stand(x, y + 14, 92, `<div class="${horiz ? '' : 'flip'}">${ART.car(k)}</div>`);
     }
 
     // ---- Wald rund um die Stadt
