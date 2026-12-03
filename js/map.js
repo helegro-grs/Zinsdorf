@@ -190,8 +190,8 @@
       const SPOT = {
         tierstall: [0.2, 0.18, 0.5], zaun: [0.1, 0.62, 0.42], brunnen: [0.8, 0.14, 0.3],
         steinhaus: [0.5, 0.48, 0.74], holzhuette: [0.5, 0.48, 0.7], zelt: [0.5, 0.48, 0.62],
-        garten: [0.2, 0.9, 0.38], laterne: [0.94, 0.42, 0.12],
-        pokal: [0.98, 0.6, 0.12], rucksack: [0.98, 0.76, 0.13], truhe: [0.45, 0.98, 0.2], rechner: [0.62, 1.0, 0.11], geldsack: [0.99, 0.97, 0.15]
+        garten: [0.14, 0.42, 0.34], laterne: [0.94, 0.36, 0.12],
+        pokal: [0.1, 0.68, 0.2], truhe: [0.16, 0.98, 0.27], geldsack: [0.37, 1.0, 0.22], rechner: [0.57, 1.02, 0.2], rucksack: [0.98, 0.64, 0.18]
       };
       const items = pl.items || [], BUILD = ['steinhaus', 'holzhuette', 'zelt'], house = BUILD.find(b => items.includes(b));
       for (const id of Object.keys(SPOT)) {
