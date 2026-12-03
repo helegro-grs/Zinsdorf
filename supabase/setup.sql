@@ -223,6 +223,11 @@ begin
 end $$;
 
 -- ---------- Rechte -----------------------------------------------------
+-- Tabellenrechte (neue Supabase-Projekte vergeben sie nicht mehr automatisch).
+-- Was tatsächlich erlaubt ist, regeln die Zugriffsregeln (Row Level Security) oben.
+grant usage on schema public to anon, authenticated;
+grant select on public.items, public.settings to anon, authenticated;
+grant select, insert, update, delete on public.teachers, public.settings, public.students, public.items, public.results, public.purchases to authenticated;
 revoke all on function public._student(text, text) from public, anon, authenticated;
 revoke all on function public._status(uuid)        from public, anon, authenticated;
 revoke all on function public.login(text, text), public.submit_result(text, text, int, int, int),
