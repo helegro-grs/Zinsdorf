@@ -106,10 +106,10 @@ table.res td.n,table.res th.n{text-align:right;font-variant-numeric:tabular-nums
   radial-gradient(circle at 30% 40%,rgba(255,255,255,.14) 0 6%,transparent 7%) 0 0/120px 100px,
   radial-gradient(circle at 70% 70%,rgba(0,60,0,.07) 0 9%,transparent 10%) 0 0/160px 140px,#8cc96c}
 .iso .land,.iso .roads{position:absolute;left:0;top:0}
-.iso .lot{position:absolute;background:#a3db82;border:3px solid #6fae52;border-radius:6px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.3)}
-.iso .lot b{position:absolute;left:7px;top:4px;font-size:15px;color:rgba(40,80,30,.55)}
+.iso .lot{position:absolute;background:#a3db82;border:4px solid #6fae52;border-radius:10px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.3)}
+.iso .lot b{position:absolute;left:10px;top:6px;font-size:24px;color:rgba(40,80,30,.55)}
 .iso .lot.free{background:repeating-linear-gradient(45deg,#bcdc96 0 10px,#b1d48b 10px 20px);display:grid;place-items:center}
-.iso .lot.free span{font-weight:800;font-size:22px;color:rgba(70,100,50,.5)}
+.iso .lot.free span{font-weight:800;font-size:40px;color:rgba(70,100,50,.5)}
 .iso .lot.mine{background:#c4ec9f;border-color:#f2b632;box-shadow:0 0 0 6px rgba(242,182,50,.6),inset 0 0 0 3px rgba(255,255,255,.5)}
 .iso .square{position:absolute;border-radius:8px;border:3px solid #a89a76;background:repeating-linear-gradient(0deg,transparent 0 28px,rgba(0,0,0,.06) 28px 30px),repeating-linear-gradient(90deg,#e6dcc2 0 28px,#d9cdb0 28px 30px)}
 .iso .square.done{background:repeating-conic-gradient(#efe6cf 0 25%,#e0d3b4 0 50%) 0 0/40px 40px}
@@ -120,13 +120,16 @@ table.res td.n,table.res th.n{text-align:right;font-variant-numeric:tabular-nums
 .iso .bbi{position:absolute;bottom:0;text-align:center}
 .iso .bbi img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
 .iso .bbi svg{display:block;margin:0 auto}
+.iso .bbi>svg:not([width]){width:100%;height:auto}
+.iso .blk{position:absolute;border-radius:26px;background:#d9d5ca;box-shadow:inset 0 0 0 4px #bdb7a8,inset 0 0 0 22px #e3dfd5}
+.iso .parkg{position:absolute}
 .iso .figgrp{display:flex;flex-direction:column;align-items:center}
-.iso .figgrp img{width:96%;max-height:96px;object-fit:contain;object-position:bottom;margin-bottom:-5px}
+.iso .figgrp img{width:100%;max-height:130px;object-fit:contain;object-position:bottom;margin-bottom:-5px}
 .iso .figgrp img.full{width:60%}
 .iso .figgrp .sign{position:relative;z-index:1;max-width:100%;background:linear-gradient(180deg,#e9b678,#c98a4b);color:#3b2410;border:2px solid #7a4a1e;border-radius:7px;padding:1px 6px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 3px rgba(0,0,0,.3)}
 .iso .figgrp .sign.gold{background:linear-gradient(180deg,#fff0a8,#f2b632 55%,#d99a1a);border-color:#9a6a00;color:#4a3000;box-shadow:0 0 0 2px #fff6cf,0 0 10px rgba(242,182,50,.95)}
 .iso .barrier{height:18px;border-radius:3px;border:2px solid #7a2a1a;background:repeating-linear-gradient(-45deg,#e8452c 0 10px,#fff 10px 20px)}
-.iso .goal-sign{display:inline-block;min-width:200px;background:linear-gradient(180deg,#ffffff,#eef6ff);border:3px solid #1d6fb0;border-radius:14px;padding:5px 12px 8px;box-shadow:0 4px 0 #13507f,0 6px 10px rgba(0,0,0,.25);font-size:15px;color:#123}
+.iso .goal-sign{display:inline-block;min-width:260px;font-size:20px!important;background:linear-gradient(180deg,#ffffff,#eef6ff);border:3px solid #1d6fb0;border-radius:14px;padding:5px 12px 8px;box-shadow:0 4px 0 #13507f,0 6px 10px rgba(0,0,0,.25);font-size:15px;color:#123}
 .iso .goal-sign b{display:block;font-size:17px}
 .iso .goal-sign span{display:block;font-weight:700;color:#1d6fb0}
 .iso .goal-sign .bar,.hud .bar{height:11px;border-radius:6px;background:rgba(0,0,0,.15);overflow:hidden;margin-top:4px}

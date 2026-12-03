@@ -1,24 +1,59 @@
 // Zinsdorf – isometrische Stadtkarte im Stil von Städtebau-Spielen.
 // Bodenplatte: rotateX(60) rotateZ(45) -> Rautenperspektive (2:1).
-// Gebäude, Figuren, Bäume stehen als aufrechte "Aufsteller" darauf und schauen zur Kamera.
+// Gebäude, Figuren, Bäume und Parkgeräte stehen als aufrechte Aufsteller darauf.
 (function () {
   const { esc, figureFor, FULL } = window.ZDV;
   const TX = 60, TZ = 45;
-  const LOT = 120, GAP = 10, R = 56, BS = 2 * LOT + GAP, M = 230;
+  const LOT = 240, GAP = 12, SW = 22, R = 74, M = 360;   // Grundstück, Abstand, Gehweg, Straße, Landschaftsrand
   const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
+  // ---------- kleine Zeichnungen (SVG) ----------
   const tree = (kind, s, hue) => kind === 'pine'
     ? `<svg viewBox="0 0 60 100" width="${s * 0.6}" height="${s}"><ellipse cx="30" cy="97" rx="20" ry="4" fill="rgba(0,0,0,.18)"/><rect x="26" y="78" width="8" height="19" fill="#7a4a1e"/><polygon points="30,4 52,44 8,44" fill="hsl(${hue},48%,30%)"/><polygon points="30,22 56,66 4,66" fill="hsl(${hue},48%,34%)"/><polygon points="30,40 58,84 2,84" fill="hsl(${hue},48%,38%)"/><polygon points="30,4 40,22 30,18" fill="rgba(255,255,255,.28)"/></svg>`
+    : kind === 'round'
+    ? `<svg viewBox="0 0 80 100" width="${s * 0.8}" height="${s}"><ellipse cx="40" cy="96" rx="22" ry="5" fill="rgba(0,0,0,.18)"/><rect x="36" y="60" width="8" height="36" rx="3" fill="#86552a"/><circle cx="40" cy="40" r="30" fill="hsl(${hue},55%,40%)"/><circle cx="30" cy="30" r="11" fill="rgba(255,255,255,.2)"/></svg>`
     : `<svg viewBox="0 0 80 100" width="${s * 0.8}" height="${s}"><ellipse cx="40" cy="96" rx="26" ry="5" fill="rgba(0,0,0,.18)"/><rect x="35" y="62" width="10" height="34" rx="3" fill="#86552a"/><circle cx="24" cy="52" r="20" fill="hsl(${hue},52%,35%)"/><circle cx="56" cy="52" r="20" fill="hsl(${hue},52%,35%)"/><circle cx="40" cy="34" r="27" fill="hsl(${hue},55%,42%)"/><circle cx="30" cy="24" r="10" fill="rgba(255,255,255,.22)"/></svg>`;
+  const ART = {
+    bench: `<svg viewBox="0 0 100 50"><ellipse cx="50" cy="47" rx="44" ry="3" fill="rgba(0,0,0,.18)"/><rect x="12" y="30" width="5" height="16" fill="#444"/><rect x="83" y="30" width="5" height="16" fill="#444"/><rect x="6" y="26" width="88" height="7" rx="2" fill="#b5723a"/><rect x="6" y="8" width="88" height="6" rx="2" fill="#c98a4b"/><rect x="6" y="16" width="88" height="6" rx="2" fill="#b5723a"/><rect x="12" y="6" width="4" height="22" fill="#444"/><rect x="84" y="6" width="4" height="22" fill="#444"/></svg>`,
+    swing: `<svg viewBox="0 0 120 100"><ellipse cx="60" cy="96" rx="52" ry="4" fill="rgba(0,0,0,.18)"/><line x1="10" y1="96" x2="26" y2="8" stroke="#d9452f" stroke-width="6"/><line x1="42" y1="96" x2="26" y2="8" stroke="#d9452f" stroke-width="6"/><line x1="78" y1="96" x2="94" y2="8" stroke="#d9452f" stroke-width="6"/><line x1="110" y1="96" x2="94" y2="8" stroke="#d9452f" stroke-width="6"/><rect x="20" y="4" width="80" height="8" rx="3" fill="#2f74b8"/><line x1="46" y1="12" x2="46" y2="70" stroke="#555" stroke-width="2"/><line x1="62" y1="12" x2="62" y2="70" stroke="#555" stroke-width="2"/><rect x="40" y="68" width="28" height="6" rx="2" fill="#f2b632"/><line x1="72" y1="12" x2="76" y2="64" stroke="#555" stroke-width="2"/><line x1="86" y1="12" x2="88" y2="64" stroke="#555" stroke-width="2"/><rect x="70" y="62" width="22" height="6" rx="2" fill="#3fb46a"/></svg>`,
+    slide: `<svg viewBox="0 0 120 100"><ellipse cx="60" cy="96" rx="54" ry="4" fill="rgba(0,0,0,.18)"/><rect x="14" y="20" width="5" height="76" fill="#777"/><rect x="34" y="20" width="5" height="76" fill="#777"/>${[30, 44, 58, 72, 86].map(y => `<rect x="14" y="${y}" width="25" height="4" fill="#999"/>`).join('')}<rect x="10" y="14" width="34" height="10" rx="3" fill="#2f74b8"/><path d="M40 16 C 70 20, 80 70, 116 92 L 108 98 C 72 76, 62 30, 40 26 Z" fill="#f2b632" stroke="#c98a0f" stroke-width="2"/></svg>`,
+    goal: `<svg viewBox="0 0 120 70"><ellipse cx="60" cy="67" rx="54" ry="3" fill="rgba(0,0,0,.15)"/><g stroke="#ccc" stroke-width="1">${Array.from({ length: 11 }, (_, i) => `<line x1="${10 + i * 10}" y1="8" x2="${10 + i * 10}" y2="64"/>`).join('')}${Array.from({ length: 6 }, (_, i) => `<line x1="8" y1="${12 + i * 10}" x2="112" y2="${12 + i * 10}"/>`).join('')}</g><path d="M8 66 V6 H112 V66" fill="none" stroke="#fff" stroke-width="6"/><path d="M8 66 V6 H112 V66" fill="none" stroke="#bbb" stroke-width="1"/></svg>`,
+    duck: `<svg viewBox="0 0 40 30"><ellipse cx="20" cy="22" rx="14" ry="7" fill="#fff" stroke="#999"/><circle cx="29" cy="12" r="6" fill="#2e8b57"/><polygon points="34,12 40,14 34,16" fill="#f2a33a"/><circle cx="30" cy="11" r="1.2" fill="#111"/></svg>`,
+    picnic: `<svg viewBox="0 0 120 60"><ellipse cx="60" cy="57" rx="54" ry="3" fill="rgba(0,0,0,.18)"/><rect x="10" y="38" width="100" height="6" rx="2" fill="#b5723a"/><rect x="22" y="18" width="76" height="8" rx="2" fill="#c98a4b"/><line x1="34" y1="26" x2="22" y2="56" stroke="#8b5a2b" stroke-width="5"/><line x1="86" y1="26" x2="98" y2="56" stroke="#8b5a2b" stroke-width="5"/><rect x="40" y="10" width="40" height="8" rx="2" fill="#e05a4f"/><rect x="44" y="10" width="6" height="8" fill="#fff"/><rect x="58" y="10" width="6" height="8" fill="#fff"/><rect x="72" y="10" width="6" height="8" fill="#fff"/></svg>`,
+    kiosk: `<svg viewBox="0 0 100 110"><ellipse cx="50" cy="106" rx="44" ry="4" fill="rgba(0,0,0,.18)"/><rect x="14" y="50" width="72" height="56" fill="#fff4dc" stroke="#b5723a" stroke-width="2"/><rect x="24" y="60" width="52" height="22" fill="#bfe3f5" stroke="#7a4a1e"/>${Array.from({ length: 6 }, (_, i) => `<path d="M${8 + i * 14} 34 h14 v14 q-7 8 -14 0 z" fill="${i % 2 ? '#fff' : '#e8452c'}"/>`).join('')}<rect x="6" y="30" width="88" height="6" fill="#c0392b"/><circle cx="50" cy="16" r="12" fill="#f7c6d9"/><polygon points="42,22 58,22 50,40" fill="#e3a54b"/><text x="50" y="98" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="11" fill="#7a4a1e">EIS</text></svg>`,
+    fountain: `<svg viewBox="0 0 120 90"><ellipse cx="60" cy="74" rx="56" ry="14" fill="#a89a76"/><ellipse cx="60" cy="70" rx="50" ry="11" fill="#5fb7e6"/><rect x="54" y="30" width="12" height="40" fill="#c7c2b4"/><ellipse cx="60" cy="30" rx="20" ry="5" fill="#c7c2b4"/><path d="M60 28 C 50 6, 40 10, 34 30 M60 28 C 70 6, 80 10, 86 30 M60 28 V 4" stroke="#8fd3ff" stroke-width="3" fill="none"/></svg>`,
+    lamp: `<svg viewBox="0 0 30 110"><ellipse cx="15" cy="107" rx="9" ry="3" fill="rgba(0,0,0,.2)"/><rect x="13" y="20" width="4" height="86" fill="#3d4a55"/><rect x="9" y="102" width="12" height="5" fill="#3d4a55"/><path d="M5 20 h20 l-4 -12 h-12 z" fill="#3d4a55"/><rect x="9" y="12" width="12" height="8" fill="#ffe27a"/></svg>`,
+    car: c => `<svg viewBox="0 0 120 60"><ellipse cx="60" cy="56" rx="56" ry="4" fill="rgba(0,0,0,.25)"/><path d="M8 44 V30 Q10 24 20 22 L38 20 L52 8 H86 L100 22 Q112 24 114 32 V44 Z" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width="2"/><path d="M56 12 H84 L94 22 H48 Z" fill="#cfe9f7"/><line x1="70" y1="12" x2="70" y2="22" stroke="${c}" stroke-width="3"/><circle cx="32" cy="46" r="9" fill="#222"/><circle cx="32" cy="46" r="4" fill="#bbb"/><circle cx="92" cy="46" r="9" fill="#222"/><circle cx="92" cy="46" r="4" fill="#bbb"/><rect x="106" y="30" width="6" height="5" fill="#ffe27a"/></svg>`,
+    flag: `<svg viewBox="0 0 40 100"><rect x="6" y="6" width="3" height="92" fill="#666"/><path d="M9 8 h26 l-6 9 l6 9 h-26 z" fill="#2f74b8"/></svg>`
+  };
   const crane = `<svg viewBox="0 0 120 170" width="100%"><rect x="50" y="20" width="12" height="148" fill="#f2b632" stroke="#8a5a00" stroke-width="2"/>${Array.from({ length: 12 }, (_, i) => `<line x1="50" y1="${24 + i * 12}" x2="62" y2="${36 + i * 12}" stroke="#8a5a00" stroke-width="1.5"/>`).join('')}<rect x="4" y="14" width="114" height="10" fill="#f2b632" stroke="#8a5a00" stroke-width="2"/><rect x="58" y="4" width="10" height="12" fill="#e8452c"/><line x1="18" y1="24" x2="18" y2="80" stroke="#444" stroke-width="2"/><rect x="10" y="80" width="16" height="12" fill="#c98a4b" stroke="#6b3b12"/><rect x="98" y="24" width="16" height="16" fill="#777"/><rect x="40" y="160" width="32" height="10" fill="#666"/></svg>`;
+
+  // ---------- Stadtplan ----------
+  // Spaltenbreiten und Zeilenhöhen in Grundstücken: so entstehen unterschiedlich große Blöcke
+  const COLW = [2, 1, 3, 1, 2], ROWH = [2, 1, 2, 1, 2, 1, 2];
+  const PARKS = ['spielplatz', 'teich', 'sport', 'blumen', 'picknick'];
+  function plan(n) {
+    for (let cols = 4; cols <= 5; cols++) for (let rows = 2; rows <= ROWH.length; rows++) {
+      const cells = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push({ r, c, w: COLW[c], h: ROWH[r], type: (r + c) % 2 === 0 ? 'lots' : 'park' });
+      const parks = cells.filter(x => x.type === 'park');
+      // Marktplatz: der Park, der der Mitte am nächsten liegt
+      const mr = (rows - 1) / 2, mc = (cols - 1) / 2;
+      const plaza = parks.slice().sort((a, b) => (Math.abs(a.r - mr) + Math.abs(a.c - mc)) - (Math.abs(b.r - mr) + Math.abs(b.c - mc)) || b.w * b.h - a.w * a.h)[0];
+      if (plaza) plaza.type = 'plaza';
+      const cap = cells.filter(x => x.type === 'lots').reduce((a, x) => a + x.w * x.h, 0);
+      if (cap >= n || (cols === 5 && rows === ROWH.length)) return { cols, rows, cells };
+    }
+  }
 
   function build(v, meNick) {
     const plots = v.plots || [];
-    const lotBlocks = Math.max(1, Math.ceil(plots.length / 4));
-    const total = lotBlocks + 1;
-    const cols = Math.max(2, Math.ceil(Math.sqrt(total))), rows = Math.ceil(total / cols);
-    const plazaCell = Math.floor(rows / 2) * cols + Math.floor(cols / 2);
-    const TW = cols * (BS + R) + R, TH = rows * (BS + R) + R;
+    const P = plan(plots.length);
+    const bw = c => COLW[c] * LOT + (COLW[c] - 1) * GAP + 2 * SW, bh = r => ROWH[r] * LOT + (ROWH[r] - 1) * GAP + 2 * SW;
+    const colX = [R], rowY = [R];
+    for (let c = 0; c < P.cols; c++) colX.push(colX[c] + bw(c) + R);
+    for (let r = 0; r < P.rows; r++) rowY.push(rowY[r] + bh(r) + R);
+    const TW = colX[P.cols], TH = rowY[P.rows];
     const GW = TW + 2 * M, GH = TH + 2 * M;
     const X = x => x + M, Y = y => y + M;
     let flat = '';
@@ -26,72 +61,113 @@
     const stand = (x, y, w, html, cls = '') => up.push({ gx: X(x), gy: Y(y), w, html, cls });
     const r = rng(11);
 
-    // ---- Landschaft: Meer mit Strand hinten rechts, Wiese, Wald
+    // ---- Landschaft: Strand und Meer hinten rechts, Wiesen
     flat += `<svg class="land" width="${GW}" height="${GH}" viewBox="0 0 ${GW} ${GH}">
-      <rect x="${GW - M * 0.62}" y="0" width="${M * 0.62}" height="${GH}" fill="#e9d79c"/>
-      <path d="M ${GW - M * 0.42} 0 C ${GW - M * 0.55} ${GH * 0.3}, ${GW - M * 0.3} ${GH * 0.55}, ${GW - M * 0.46} ${GH} L ${GW} ${GH} L ${GW} 0 Z" fill="#3fa3d8"/>
-      <path d="M ${GW - M * 0.42} 0 C ${GW - M * 0.55} ${GH * 0.3}, ${GW - M * 0.3} ${GH * 0.55}, ${GW - M * 0.46} ${GH}" fill="none" stroke="#bfe9fb" stroke-width="8" stroke-dasharray="30 22"/>
-      <rect x="0" y="${GH - M * 0.45}" width="${GW - M * 0.62}" height="${M * 0.45}" fill="#86c267"/>
+      <rect x="${GW - M * 0.55}" y="0" width="${M * 0.55}" height="${GH}" fill="#e9d79c"/>
+      <path d="M ${GW - M * 0.36} 0 C ${GW - M * 0.5} ${GH * 0.3}, ${GW - M * 0.24} ${GH * 0.55}, ${GW - M * 0.4} ${GH} L ${GW} ${GH} L ${GW} 0 Z" fill="#3fa3d8"/>
+      <path d="M ${GW - M * 0.36} 0 C ${GW - M * 0.5} ${GH * 0.3}, ${GW - M * 0.24} ${GH * 0.55}, ${GW - M * 0.4} ${GH}" fill="none" stroke="#bfe9fb" stroke-width="10" stroke-dasharray="34 26"/>
     </svg>`;
 
-    // ---- Straßenraster
-    let roads = '', marks = '';
-    for (let i = 0; i <= cols; i++) { const x = X(i * (BS + R)); roads += `<rect x="${x}" y="${Y(0)}" width="${R}" height="${TH}"/>`; marks += `<line x1="${x + R / 2}" y1="${Y(0)}" x2="${x + R / 2}" y2="${Y(TH)}"/>` }
-    for (let j = 0; j <= rows; j++) { const y = Y(j * (BS + R)); roads += `<rect x="${X(0)}" y="${y}" width="${TW}" height="${R}"/>`; marks += `<line x1="${X(0)}" y1="${y + R / 2}" x2="${X(TW)}" y2="${y + R / 2}"/>` }
-    let cross = '';
-    for (let i = 0; i <= cols; i++) for (let j = 0; j <= rows; j++) {
-      const x = X(i * (BS + R)), y = Y(j * (BS + R));
-      cross += `<rect x="${x + 2}" y="${y + 2}" width="${R - 4}" height="${R - 4}" fill="#5d6267"/>`;
-      for (let k = 0; k < 5; k++) { cross += `<rect x="${x + 6 + k * 10}" y="${y - 12}" width="6" height="10" fill="#f4f4f0"/><rect x="${x - 12}" y="${y + 6 + k * 10}" width="10" height="6" fill="#f4f4f0"/>` }
+    // ---- Straßen: Asphaltfläche, darauf Blöcke mit Gehweg und runden Bordsteinecken
+    let marks = '', cross = '';
+    for (const x of colX) marks += `<line x1="${X(x + R / 2)}" y1="${Y(0)}" x2="${X(x + R / 2)}" y2="${Y(TH)}"/>`;
+    for (const y of rowY) marks += `<line x1="${X(0)}" y1="${Y(y - 0 + R / 2) - 0}" x2="${X(TW)}" y2="${Y(y + R / 2)}"/>`;
+    for (const x of colX) for (const y of rowY) {
+      cross += `<rect x="${X(x)}" y="${Y(y)}" width="${R}" height="${R}" fill="#5f6469"/>`;
+      for (let k = 0; k < 6; k++) cross += `<rect x="${X(x) + 6 + k * 11}" y="${Y(y) - 16}" width="7" height="14" fill="#f2f2ee"/><rect x="${X(x) - 16}" y="${Y(y) + 6 + k * 11}" width="14" height="7" fill="#f2f2ee"/>`;
     }
-    // Zufahrt zum Ortsrand
     flat += `<svg class="roads" width="${GW}" height="${GH}" viewBox="0 0 ${GW} ${GH}">
-      <rect x="${X(-M)}" y="${Y(TH / 2 - R / 2 + (rows % 2 ? 0 : 0))}" width="0" height="0"/>
-      <rect x="${X(-12)}" y="${Y(-12)}" width="${TW + 24}" height="${TH + 24}" rx="18" fill="#cfc9b8"/>
-      <g fill="#666b70">${roads}</g>
-      <g stroke="#f4f4f0" stroke-width="3" stroke-dasharray="16 14">${marks}</g>${cross}
+      <rect x="${X(-16)}" y="${Y(-16)}" width="${TW + 32}" height="${TH + 32}" rx="40" fill="#cfcabd"/>
+      <rect x="${X(0)}" y="${Y(0)}" width="${TW}" height="${TH}" rx="30" fill="#62676c"/>
+      <g stroke="#f4f4f0" stroke-width="4" stroke-dasharray="22 18">${marks}</g>${cross}
     </svg>`;
 
-    // ---- Blöcke: Grundstücke, Marktplatz, Parks
-    let p = 0, num = 0;
+    // ---- Blöcke
+    let p = 0, num = 0, parkNo = 0;
     const pct = Math.min(100, Math.round(100 * v.class_earned / Math.max(1, v.goal))), done = pct >= 100;
-    for (let c = 0; c < rows * cols; c++) {
-      const bx = R + (c % cols) * (BS + R), by = R + Math.floor(c / cols) * (BS + R);
-      if (c === plazaCell) {
-        flat += `<div class="square ${done ? 'done' : ''}" style="left:${X(bx)}px;top:${Y(by)}px;width:${BS}px;height:${BS}px"></div>`;
-        const cx = bx + BS / 2, cy = by + BS / 2;
+    const plazaCell = P.cells.find(x => x.type === 'plaza');
+    for (const cell of P.cells) {
+      const bx = colX[cell.c], by = rowY[cell.r], W = bw(cell.c), H = bh(cell.r);
+      const ix = bx + SW, iy = by + SW, iw = W - 2 * SW, ih = H - 2 * SW;
+      flat += `<div class="blk" style="left:${X(bx)}px;top:${Y(by)}px;width:${W}px;height:${H}px"></div>`;
+      // Laternen an den Blockecken
+      for (const [lx, ly] of [[bx + 10, by + 10], [bx + W - 10, by + H - 10], [bx + W - 10, by + 10], [bx + 10, by + H - 10]]) stand(lx, ly, 22, ART.lamp);
+      if (cell.type === 'plaza') {
+        flat += `<div class="square ${done ? 'done' : ''}" style="left:${X(ix)}px;top:${Y(iy)}px;width:${iw}px;height:${ih}px"></div>`;
+        const cx = ix + iw / 2, cy = iy + ih / 2;
         if (done) {
-          stand(cx, cy, 130, '<img src="img/artikel/brunnen.png" alt="">');
-          for (const [dx, dy] of [[-90, -90], [90, -90], [-90, 90], [90, 90]]) stand(cx + dx, cy + dy, 34, '<img src="img/artikel/laterne.png" alt="">');
-          stand(bx + 40, by + BS - 30, 90, '<img src="img/artikel/garten.png" alt="">'); stand(bx + BS - 30, by + 40, 90, '<img src="img/artikel/garten.png" alt="">');
+          stand(cx, cy, 200, ART.fountain);
+          stand(ix + 70, iy + ih - 50, 130, '<img src="img/artikel/garten.png" alt="">'); stand(ix + iw - 50, iy + 70, 130, '<img src="img/artikel/garten.png" alt="">');
+          for (const [dx, dy] of [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]) stand(cx + dx * iw, cy + dy * ih, 46, '<img src="img/artikel/laterne.png" alt="">');
         } else {
-          stand(bx + 60, by + 60, 120, crane);
-          for (let k = 0; k < 4; k++) stand(bx + 30 + k * 60, by + BS - 8, 58, '<div class="barrier"></div>');
+          stand(ix + iw * 0.28, iy + ih * 0.32, 190, crane);
+          const n2 = Math.max(3, Math.round(iw / 90));
+          for (let k = 0; k < n2; k++) stand(ix + 40 + k * (iw - 80) / Math.max(1, n2 - 1), iy + ih - 12, 80, '<div class="barrier"></div>');
         }
-        stand(cx + 40, cy + 40, 230, `<div class="goal-sign"><b>${esc(v.goal_name)}</b><span>${done ? 'Fertig!' : `Baustelle · ${pct} %`}</span><div class="bar"><i style="width:${pct}%"></i></div></div>`, 'tag');
+        stand(cx + iw * 0.12, cy + ih * 0.12, 300, `<div class="goal-sign"><b>${esc(v.goal_name)}</b><span>${done ? 'Fertig!' : `Baustelle · ${pct} %`}</span><div class="bar"><i style="width:${pct}%"></i></div></div>`, 'tag');
         continue;
       }
-      if (p >= plots.length && c !== plazaCell) {
-        // Park
-        flat += `<div class="park" style="left:${X(bx)}px;top:${Y(by)}px;width:${BS}px;height:${BS}px"><i style="left:30%;top:28%;width:42%;height:34%"></i></div>`;
-        for (let k = 0; k < 9; k++) { const s = 46 + r() * 30; const tx = bx + 20 + r() * (BS - 40), ty = by + 20 + r() * (BS - 40); if (tx > bx + BS * 0.25 && tx < bx + BS * 0.75 && ty > by + BS * 0.25 && ty < by + BS * 0.65) continue; stand(tx, ty, s, tree(r() < 0.4 ? 'pine' : 'leaf', s, 95 + Math.round(r() * 35))) }
-        continue;
-      }
-      for (let k = 0; k < 4; k++) {
-        const lx = bx + (k % 2) * (LOT + GAP), ly = by + Math.floor(k / 2) * (LOT + GAP);
+      if (cell.type === 'park') { park(PARKS[parkNo++ % PARKS.length], ix, iy, iw, ih); continue }
+      // Grundstücke
+      for (let ry = 0; ry < cell.h; ry++) for (let rx = 0; rx < cell.w; rx++) {
+        const lx = ix + rx * (LOT + GAP), ly = iy + ry * (LOT + GAP);
         const pl = plots[p++]; num++;
         const mine = !!(pl && meNick && pl.nickname.toLowerCase() === meNick.toLowerCase());
         flat += `<div class="lot ${pl ? '' : 'free'} ${mine ? 'mine' : ''}" style="left:${X(lx)}px;top:${Y(ly)}px;width:${LOT}px;height:${LOT}px"><b>${num}</b>${pl ? '' : '<span>frei</span>'}</div>`;
         if (pl) lotStands(pl, lx, ly, mine);
+        else { stand(lx + LOT * 0.3, ly + LOT * 0.7, 30, ART.flag); }
+      }
+    }
+
+    function park(kind, x, y, w, h) {
+      const cx = x + w / 2, cy = y + h / 2, wide = w >= h;
+      let g = `<rect width="${w}" height="${h}" rx="16" fill="#86c868"/>`;
+      // Wege
+      g += wide ? `<path d="M0 ${h / 2} Q ${w / 2} ${h * 0.25} ${w} ${h / 2}" stroke="#e6d9b3" stroke-width="26" fill="none"/>` : `<path d="M${w / 2} 0 Q ${w * 0.25} ${h / 2} ${w / 2} ${h}" stroke="#e6d9b3" stroke-width="26" fill="none"/>`;
+      const objs = [];
+      if (kind === 'spielplatz') {
+        g += `<rect x="${w * 0.12}" y="${h * 0.12}" width="${w * 0.4}" height="${h * 0.3}" rx="10" fill="#f0dc9a" stroke="#b5723a" stroke-width="6"/><rect x="${w * 0.56}" y="${h * 0.56}" width="${Math.min(110, w * 0.3)}" height="${Math.min(110, h * 0.3)}" rx="8" fill="#f3e2a8" stroke="#a0692f" stroke-width="5"/>`;
+        objs.push([0.3, 0.38, 150, ART.swing], [0.75, 0.32, 140, ART.slide], [0.3, 0.85, 90, ART.bench], [0.85, 0.85, 90, ART.bench]);
+      } else if (kind === 'teich') {
+        g += `<ellipse cx="${w * 0.5}" cy="${h * 0.5}" rx="${w * 0.3}" ry="${h * 0.26}" fill="#4fb0e0" stroke="#e9d79c" stroke-width="10"/><ellipse cx="${w * 0.44}" cy="${h * 0.44}" rx="${w * 0.1}" ry="${h * 0.05}" fill="#9fdcf7" opacity=".7"/>`;
+        objs.push([0.42, 0.5, 34, ART.duck], [0.56, 0.56, 30, ART.duck], [0.5, 0.42, 28, ART.duck], [0.15, 0.9, 90, ART.bench], [0.88, 0.2, 90, ART.bench]);
+      } else if (kind === 'sport') {
+        const fw = w * 0.82, fh = h * 0.7, fx = (w - fw) / 2, fy = (h - fh) / 2;
+        g = `<rect width="${w}" height="${h}" rx="16" fill="#86c868"/><rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="#5fae4e"/>${Array.from({ length: 6 }, (_, i) => `<rect x="${fx + i * fw / 6}" y="${fy}" width="${fw / 12}" height="${fh}" fill="rgba(255,255,255,.07)"/>`).join('')}<g stroke="#fff" stroke-width="4" fill="none"><rect x="${fx + 6}" y="${fy + 6}" width="${fw - 12}" height="${fh - 12}"/>${wide ? `<line x1="${w / 2}" y1="${fy + 6}" x2="${w / 2}" y2="${fy + fh - 6}"/>` : `<line x1="${fx + 6}" y1="${h / 2}" x2="${fx + fw - 6}" y2="${h / 2}"/>`}<circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(fw, fh) * 0.14}"/></g>`;
+        if (wide) objs.push([0.12, 0.5, 70, ART.goal], [0.9, 0.5, 70, ART.goal]); else objs.push([0.5, 0.17, 80, ART.goal], [0.5, 0.86, 80, ART.goal]);
+        objs.push([0.5, 0.97, 90, ART.bench]);
+      } else if (kind === 'blumen') {
+        g += `<path d="M0 0 L${w} ${h} M${w} 0 L0 ${h}" stroke="#e6d9b3" stroke-width="18"/>`;
+        const cols = ['#e84a7f', '#f2b632', '#9b59d0', '#e8452c', '#ffffff', '#4a8be8'];
+        for (const [fx, fy] of [[0.5, 0.18], [0.18, 0.5], [0.82, 0.5], [0.5, 0.82]]) {
+          g += `<ellipse cx="${w * fx}" cy="${h * fy}" rx="${w * 0.12}" ry="${h * 0.09}" fill="#6a9e45" stroke="#7a4a1e" stroke-width="4"/>`;
+          for (let k = 0; k < 14; k++) g += `<circle cx="${w * fx + (r() - 0.5) * w * 0.18}" cy="${h * fy + (r() - 0.5) * h * 0.13}" r="${4 + r() * 3}" fill="${cols[Math.floor(r() * cols.length)]}"/>`;
+        }
+        objs.push([0.5, 0.5, 130, ART.fountain], [0.2, 0.2, 80, ART.bench], [0.8, 0.8, 80, ART.bench]);
+      } else {
+        g += `<ellipse cx="${w * 0.3}" cy="${h * 0.6}" rx="${w * 0.12}" ry="${h * 0.08}" fill="#e05a4f" opacity=".85"/><ellipse cx="${w * 0.7}" cy="${h * 0.3}" rx="${w * 0.1}" ry="${h * 0.07}" fill="#4a8be8" opacity=".85"/>`;
+        objs.push([0.3, 0.62, 110, ART.picnic], [0.72, 0.32, 100, ART.picnic], [0.82, 0.78, 110, ART.kiosk]);
+      }
+      flat += `<svg class="parkg" style="left:${X(x)}px;top:${Y(y)}px" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${g}</svg>`;
+      for (const [fx, fy, s, art] of objs) stand(x + w * fx, y + h * fy, s, art);
+      // Bäume am Rand
+      const nt = Math.round((w + h) / 90);
+      for (let k = 0; k < nt; k++) {
+        const t = r(), side = Math.floor(r() * 4);
+        const tx = side < 2 ? x + 18 + t * (w - 36) : (side === 2 ? x + 20 : x + w - 20);
+        const ty = side < 2 ? (side === 0 ? y + 20 : y + h - 20) : y + 18 + t * (h - 36);
+        if (kind === 'sport' && (side === 0 || side === 1) && t > 0.15 && t < 0.85) continue;
+        const s = 64 + r() * 40, kinds = ['leaf', 'round', 'pine'];
+        stand(tx, ty, s, tree(kinds[Math.floor(r() * 3)], s, 90 + Math.round(r() * 45)));
       }
     }
 
     function lotStands(pl, x, y, mine) {
       const SPOT = {
-        tierstall: [0.2, 0.18, 0.62], zaun: [0.1, 0.6, 0.6], brunnen: [0.78, 0.14, 0.42],
-        steinhaus: [0.5, 0.5, 1.02], holzhuette: [0.5, 0.5, 0.98], zelt: [0.5, 0.5, 0.9],
-        garten: [0.22, 0.9, 0.5], laterne: [0.94, 0.42, 0.17],
-        pokal: [0.98, 0.6, 0.18], rucksack: [0.98, 0.78, 0.18], truhe: [0.45, 0.98, 0.3], rechner: [0.62, 1.0, 0.16], geldsack: [0.99, 0.97, 0.22]
+        tierstall: [0.2, 0.18, 0.5], zaun: [0.1, 0.62, 0.42], brunnen: [0.8, 0.14, 0.3],
+        steinhaus: [0.5, 0.48, 0.74], holzhuette: [0.5, 0.48, 0.7], zelt: [0.5, 0.48, 0.62],
+        garten: [0.2, 0.9, 0.38], laterne: [0.94, 0.42, 0.12],
+        pokal: [0.98, 0.6, 0.12], rucksack: [0.98, 0.76, 0.13], truhe: [0.45, 0.98, 0.2], rechner: [0.62, 1.0, 0.11], geldsack: [0.99, 0.97, 0.15]
       };
       const items = pl.items || [], BUILD = ['steinhaus', 'holzhuette', 'zelt'], house = BUILD.find(b => items.includes(b));
       for (const id of Object.keys(SPOT)) {
@@ -100,19 +176,28 @@
         stand(x + LOT * fx, y + LOT * fy, LOT * fw, `<img src="img/artikel/${id}.png" alt="">`);
       }
       const fig = figureFor(pl.nickname), full = FULL.includes(fig);
-      const fs = Math.min(13, 118 / Math.max(1, String(pl.nickname).length));
-      stand(x + LOT * 0.86, y + LOT * 0.86, LOT * 0.72,
+      const fs = Math.min(20, 190 / Math.max(1, String(pl.nickname).length));
+      stand(x + LOT * 0.84, y + LOT * 0.84, LOT * 0.5,
         `<div class="figgrp"><img class="${full ? 'full' : ''}" src="img/figuren/${fig}.png" alt=""><div class="sign ${items.includes('goldschild') ? 'gold' : ''}" style="font-size:${fs}px">${esc(pl.nickname)}</div></div>`, mine ? 'me' : '');
     }
 
+    // ---- Autos auf den Straßen
+    const COLORS = ['#e8452c', '#2f74b8', '#f2b632', '#3fb46a', '#ffffff', '#7b5be0', '#333a40'];
+    for (let k = 0; k < 10; k++) {
+      const vert = r() < 0.5;
+      const x = vert ? colX[Math.floor(r() * colX.length)] + R * (r() < 0.5 ? 0.28 : 0.72) : 80 + r() * (TW - 160);
+      const y = vert ? 80 + r() * (TH - 160) : rowY[Math.floor(r() * rowY.length)] + R * (r() < 0.5 ? 0.28 : 0.72);
+      stand(x, y, 66, ART.car(COLORS[k % COLORS.length]));
+    }
+
     // ---- Wald rund um die Stadt
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 120; i++) {
       const e = r(); let x, y;
-      if (e < 0.3) { x = -M + 20 + r() * (M - 50); y = -M + 20 + r() * (GH - 40) }
-      else if (e < 0.6) { x = -M + 20 + r() * (GW - M * 0.7 - 40); y = -M + 20 + r() * (M - 50) }
-      else if (e < 0.8) { x = -M + 20 + r() * (GW - M * 0.7 - 40); y = TH + 30 + r() * (M - 60) }
-      else { x = TW + 30 + r() * (M * 0.35); y = -M + 20 + r() * (GH - 40) }
-      const s = 50 + r() * 46; stand(x, y, s, tree(r() < 0.5 ? 'pine' : 'leaf', s, 92 + Math.round(r() * 40)));
+      if (e < 0.3) { x = -M + 30 + r() * (M - 70); y = -M + 30 + r() * (GH - 60) }
+      else if (e < 0.6) { x = -M + 30 + r() * (GW - M * 0.6 - 60); y = -M + 30 + r() * (M - 70) }
+      else if (e < 0.82) { x = -M + 30 + r() * (GW - M * 0.6 - 60); y = TH + 40 + r() * (M - 80) }
+      else { x = TW + 40 + r() * (M * 0.3); y = -M + 30 + r() * (GH - 60) }
+      const s = 70 + r() * 60; stand(x, y, s, tree(['pine', 'leaf', 'round'][Math.floor(r() * 3)], s, 92 + Math.round(r() * 40)));
     }
     up.sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
     return { GW, GH, objs: up, html: `<div class="ground" style="width:${GW}px;height:${GH}px">${flat}</div><div class="objs">${up.map((u, i) => `<div class="bb ${u.cls}" data-i="${i}" style="z-index:${i + 1}"><div class="bbi" style="width:${u.w}px;left:${-u.w / 2}px">${u.html}</div></div>`).join('')}</div>` };
@@ -126,7 +211,7 @@
     const { GW, GH, objs, html } = build(v, meNick);
     stage.innerHTML = html;
     const ground = stage.querySelector('.ground'), bbs = [...stage.querySelectorAll('.bb')];
-    let zoom = vp.clientWidth < 600 ? 2.2 : 1.15;
+    let zoom = vp.clientWidth < 600 ? 3 : 1.6;
     const C = Math.SQRT1_2, TOP = 80;
     const fit = keepCenter => {
       const W = vp.clientWidth; if (!W) return;
@@ -144,13 +229,15 @@
       place(dy);
       stage.style.width = Math.ceil((GW + GH) * C * S) + 'px';
       stage.style.height = Math.ceil(dy + C * 0.5 * (GW + GH) * S + 20) + 'px';
+      stage.style.marginLeft = Math.max(0, (vp.clientWidth - stage.offsetWidth) / 2) + 'px';
+      stage.style.marginTop = Math.max(0, (vp.clientHeight - stage.offsetHeight) / 2) + 'px';
       if (keepCenter) { vp.scrollLeft = cx * stage.offsetWidth - vp.clientWidth / 2; vp.scrollTop = cy * stage.offsetHeight - vp.clientHeight / 2 }
     };
     fit(false);
     // Start: Stadtmitte bzw. eigenes Grundstück in die Mitte holen
     const focus = (node, smooth) => { if (!node) return; const a = node.getBoundingClientRect(), b = vp.getBoundingClientRect(); vp.scrollTo({ left: vp.scrollLeft + a.left + a.width / 2 - b.left - vp.clientWidth / 2, top: vp.scrollTop + a.top + a.height / 2 - b.top - vp.clientHeight / 2, behavior: smooth ? 'smooth' : 'auto' }) };
     focus(stage.querySelector('.bb.me .bbi') || stage.querySelector('.goal-sign'), false);
-    el.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { zoom = Math.min(4, Math.max(0.6, zoom * (+b.dataset.z > 0 ? 1.35 : 1 / 1.35))); fit(true) });
+    el.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { zoom = Math.min(5, Math.max(0.8, zoom * (+b.dataset.z > 0 ? 1.35 : 1 / 1.35))); fit(true) });
     // Ziehen mit der Maus verschiebt die Karte
     let drag = null;
     vp.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, l: vp.scrollLeft, t: vp.scrollTop }; vp.classList.add('drag') });
