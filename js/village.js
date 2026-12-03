@@ -2,10 +2,11 @@
 (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Figuren, die als ganze Figur gezeichnet sind (die übrigen schauen über das Schild)
-  const FULL = ['TresorTaube', 'ZinssatzZitrone', 'MillionenMoewe'];
+  const FULL = [];
   function figureFor(nick) {
     const list = window.ZD_NICKS || [];
-    const hit = list.find(n => n.toLowerCase() === String(nick).toLowerCase());
+    const norm = t => String(t).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/\s+/g, '');
+    const hit = list.find(n => norm(n) === norm(nick));
     if (hit) return hit;
     let h = 0; for (const ch of String(nick)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     return list[h % list.length];
