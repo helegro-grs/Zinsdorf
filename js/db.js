@@ -8,11 +8,14 @@
     { id: 'zelt', name: 'Zelt', price: 30, kind: 'gebaeude', requires: null, sort: 1, hint: 'Dein erstes Zuhause' },
     { id: 'holzhuette', name: 'Holzhütte', price: 80, kind: 'gebaeude', requires: 'zelt', sort: 2, hint: 'Erst wenn du ein Zelt hast' },
     { id: 'steinhaus', name: 'Steinhaus', price: 150, kind: 'gebaeude', requires: 'holzhuette', sort: 3, hint: 'Erst wenn du eine Holzhütte hast' },
-    { id: 'garten', name: 'Garten', price: 40, kind: 'deko', requires: null, sort: 4, hint: null },
-    { id: 'brunnen', name: 'Brunnen', price: 40, kind: 'deko', requires: null, sort: 5, hint: null },
-    { id: 'tierstall', name: 'Tierstall', price: 60, kind: 'deko', requires: null, sort: 6, hint: null },
-    { id: 'zaun', name: 'Zaun', price: 25, kind: 'deko', requires: null, sort: 7, hint: null },
-    { id: 'laterne', name: 'Laterne', price: 20, kind: 'deko', requires: null, sort: 8, hint: null },
+    { id: 'villa', name: 'Villa', price: 160, kind: 'gebaeude', requires: 'steinhaus', sort: 4, hint: 'Erst wenn du ein Steinhaus hast' },
+    { id: 'bank', name: 'Bank', price: 200, kind: 'gebaeude', requires: 'steinhaus', sort: 5, hint: 'Deine eigene Zinsbank – erst mit Steinhaus' },
+    { id: 'schloss', name: 'Märchenschloss', price: 250, kind: 'gebaeude', requires: 'steinhaus', sort: 6, hint: 'Der Traum jedes Sparfuchses – erst mit Steinhaus' },
+    { id: 'garten', name: 'Garten', price: 40, kind: 'deko', requires: null, sort: 7, hint: null },
+    { id: 'brunnen', name: 'Brunnen', price: 40, kind: 'deko', requires: null, sort: 8, hint: null },
+    { id: 'tierstall', name: 'Tierstall', price: 60, kind: 'deko', requires: null, sort: 9, hint: null },
+    { id: 'zaun', name: 'Zaun', price: 25, kind: 'deko', requires: null, sort: 10, hint: null },
+    { id: 'laterne', name: 'Laterne', price: 20, kind: 'deko', requires: null, sort: 11, hint: null },
     { id: 'goldschild', name: 'Goldenes Namensschild', price: 60, kind: 'ausruestung', requires: null, sort: 20, hint: 'Dein Schild glänzt in Gold' },
     { id: 'rucksack', name: 'Rucksack', price: 25, kind: 'ausruestung', requires: null, sort: 21, hint: 'Für unterwegs' },
     { id: 'rechner', name: 'Taschenrechner', price: 30, kind: 'ausruestung', requires: null, sort: 22, hint: 'Das Werkzeug jedes Zinsprofis' },
@@ -28,10 +31,10 @@
   const NICKS = ['ZinsKoenig', 'SparFuchs', 'MuenzMaus', 'ProzentPirat', 'KapitalKaktus', 'ZinsesZebra', 'GoldHamster', 'TaschenGeldTiger', 'SparSchwein007', 'DispoDino', 'BankBiber', 'ZinsZauberer', 'CentCaptain', 'EuroEule', 'FaktorFalke', 'KreditKrokodil', 'RabattRakete', 'GuthabenGorilla', 'TresorTaube', 'ZinssatzZitrone', 'MillionenMoewe'];
 
   // ---------------- Demo ----------------
-  const KEY = 'zinsdorf_demo_v1';
+  const KEY = 'zinsdorf_demo_v2';
   function demoSeed() {
     const s = { students: {}, settings: { klassenziel: '3000', ziel_name: 'Marktplatz' }, seq: 1 };
-    const sample = { SparFuchs: [['zelt'], [[1, 6, 80], [2, 5, 45]]], GoldHamster: [['zelt', 'holzhuette', 'garten', 'rucksack'], [[1, 6, 80], [2, 6, 80], [3, 5, 50]]], EuroEule: [['zelt', 'laterne'], [[1, 5, 50], [2, 4, 30]]], DispoDino: [['zelt', 'holzhuette', 'steinhaus', 'zaun', 'brunnen', 'goldschild', 'rechner', 'pokal'], [[1, 6, 80], [2, 6, 80], [3, 6, 80], [4, 6, 80], [5, 5, 45], [6, 6, 80], [7, 5, 50], [8, 6, 80]]], BankBiber: [['zelt', 'zaun'], [[1, 6, 70]]] };
+    const sample = { SparFuchs: [['zelt'], [[1, 6, 80], [2, 5, 45]]], GoldHamster: [['zelt', 'holzhuette', 'garten', 'rucksack'], [[1, 6, 80], [2, 6, 80], [3, 5, 50]]], EuroEule: [['zelt', 'laterne'], [[1, 5, 50], [2, 4, 30]]], DispoDino: [['zelt', 'holzhuette', 'steinhaus', 'bank', 'goldschild', 'rechner', 'pokal'], [[1, 6, 80], [2, 6, 80], [3, 6, 80], [4, 6, 80], [5, 5, 45], [6, 6, 80], [7, 5, 50], [8, 6, 80], [9, 6, 80]]], BankBiber: [['zelt', 'zaun'], [[1, 6, 70]]] };
     for (const n of NICKS) {
       const st = { nickname: n, code: 'DEMO', results: [], purchases: [] };
       const smp = sample[n];

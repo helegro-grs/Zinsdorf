@@ -59,7 +59,7 @@
         <div>${plotHTML({ nickname: status.nickname, items: owned }, { big: true, me: true })}</div>
         <div>
           <div class="stats"><div><b>${status.balance}</b><span class="note">Münzen zum Ausgeben</span></div><div><b>${status.earned}</b><span class="note">verdient</span></div><div><b>${chapters}/9</b><span class="note">Kapitel getestet</span></div></div>
-          <p>${owned.some(i => ['zelt', 'holzhuette', 'steinhaus'].includes(i)) ? 'Dein Dorf wächst! Mit mehr Münzen kannst du weiter ausbauen.' : 'Noch wohnst du unter freiem Himmel. Mach einen Kurztest – mit 30 Münzen kannst du dir dein erstes Zelt kaufen!'}</p>
+          <p>${owned.some(i => ZDV.BUILD.includes(i)) ? 'Dein Dorf wächst! Mit mehr Münzen kannst du weiter ausbauen.' : 'Noch wohnst du unter freiem Himmel. Mach einen Kurztest – mit 30 Münzen kannst du dir dein erstes Zelt kaufen!'}</p>
           <div class="row"><button id="g1">Zu den Kurztests</button><button class="ghost" id="g2">Zum Shop</button></div>
           ${rewards.length ? `<h3>Deine Belohnungen</h3><ul>${rewards.map(id => `<li>${esc(itemById(id).name)}</li>`).join('')}</ul><p class="note">Löse sie bei deiner Lehrkraft ein.</p>` : ''}
         </div>
@@ -104,7 +104,7 @@
       }).join('')}</div>`;
     };
     app.innerHTML = `<h2>Shop</h2><p class="muted" style="margin:0">Du hast <b>${status.balance} Münzen</b>. Was möchtest du dir leisten?</p>
-      ${group('gebaeude', 'Gebäude', 'Baue dein Zuhause Schritt für Schritt aus: Zelt → Holzhütte → Steinhaus.')}
+      ${group('gebaeude', 'Gebäude', 'Baue dein Zuhause Schritt für Schritt aus: Zelt → Holzhütte → Steinhaus. Wer ein Steinhaus hat, kann sich eine Villa, eine Bank oder sogar ein Schloss leisten.')}
       ${group('deko', 'Für dein Grundstück', 'Jedes Teil kannst du einmal kaufen.')}
       ${group('ausruestung', 'Ausrüstung für deine Figur', 'Damit zeigt deine Figur im Klassendorf, was sie schon erreicht hat.')}
       ${group('belohnung', 'Belohnungen', 'Kannst du öfter kaufen. Einlösen bei deiner Lehrkraft.')}`;

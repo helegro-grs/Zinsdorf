@@ -14,10 +14,10 @@
   // [links, unten, Breite, Ebene] in Prozent des Grundstücks
   const POS = {
     brunnen: [2, 46, 20, 1], tierstall: [20, 46, 26, 1],
-    steinhaus: [45, 30, 46, 2], holzhuette: [46, 30, 44, 2], zelt: [47, 30, 42, 2],
+    schloss: [42, 30, 54, 2], bank: [43, 30, 52, 2], villa: [43, 30, 52, 2], steinhaus: [45, 30, 46, 2], holzhuette: [46, 30, 44, 2], zelt: [47, 30, 42, 2],
     garten: [47, 14, 22, 4], laterne: [89, 22, 10, 3], zaun: [52, 12, 44, 3]
   };
-  const BUILD = ['steinhaus', 'holzhuette', 'zelt'];
+  const BUILD = ['schloss', 'bank', 'villa', 'steinhaus', 'holzhuette', 'zelt'];
   const GEAR = ['truhe', 'pokal', 'geldsack', 'rechner', 'rucksack'];
   const GEARPOS = { truhe: [70, 1, 17], pokal: [87, 2, 12], geldsack: [58, 1, 13], rechner: [48, 2, 10], rucksack: [33, 17, 13] };
   function plotHTML(plot, opt = {}) {
@@ -41,5 +41,5 @@
     h += `<div class="sign ${items.includes('goldschild') ? 'gold' : ''}" style="font-size:clamp(7px,${fs.toFixed(2)}cqw,24px)"><small>Grundstück von</small>${esc(plot.nickname)}</div></div>`;
     return h;
   }
-  window.ZDV = { plotHTML, figureFor, esc, FULL };
+  window.ZDV = { plotHTML, figureFor, esc, FULL, BUILD };
 })();

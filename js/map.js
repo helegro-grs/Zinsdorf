@@ -189,11 +189,11 @@
     function lotStands(pl, x, y, mine) {
       const SPOT = {
         tierstall: [0.2, 0.18, 0.5], zaun: [0.1, 0.62, 0.42], brunnen: [0.8, 0.14, 0.3],
-        steinhaus: [0.5, 0.48, 0.74], holzhuette: [0.5, 0.48, 0.7], zelt: [0.5, 0.48, 0.62],
+        schloss: [0.52, 0.5, 0.92], bank: [0.52, 0.5, 0.9], villa: [0.52, 0.5, 0.88], steinhaus: [0.5, 0.48, 0.74], holzhuette: [0.5, 0.48, 0.7], zelt: [0.5, 0.48, 0.62],
         garten: [0.14, 0.42, 0.34], laterne: [0.94, 0.36, 0.12],
         pokal: [0.1, 0.68, 0.2], truhe: [0.16, 0.98, 0.27], geldsack: [0.37, 1.0, 0.22], rechner: [0.57, 1.02, 0.2], rucksack: [0.98, 0.64, 0.18]
       };
-      const items = pl.items || [], BUILD = ['steinhaus', 'holzhuette', 'zelt'], house = BUILD.find(b => items.includes(b));
+      const items = pl.items || [], BUILD = window.ZDV.BUILD, house = BUILD.find(b => items.includes(b));
       for (const id of Object.keys(SPOT)) {
         if (!items.includes(id) || (BUILD.includes(id) && id !== house)) continue;
         const [fx, fy, fw] = SPOT[id];
